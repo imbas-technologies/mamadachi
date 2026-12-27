@@ -1,0 +1,12 @@
+---
+// The case, drawn to the real proportions (56 x 68 mm, from ../mechanical/enclosure).
+// Units are tenths of a millimetre.
+const { side } = Astro.props;
+---
+<svg class="shell" viewBox="0 0 560 750" aria-hidden="true">
+  <path class="loop" fill-rule="evenodd" d="M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z" />
+  <ellipse class="edge" cx="280" cy="410" rx="280" ry="340" />
+  <ellipse class="rim" cx="280" cy="402" rx="274" ry="330" />
+  <ellipse class="face" cx="280" cy="404" rx="240" ry="296" />
+  {side === "back" && <rect class="window" x="116" y="240" width="328" height="328" rx="30" />}
+</svg>

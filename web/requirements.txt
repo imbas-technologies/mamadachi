@@ -1,0 +1,14 @@
+# Runtime dependencies, pinned to the versions the tests ran against.
+# Upgrade deliberately: bump a pin, run `pytest`, then deploy.
+fastapi==0.143.3
+starlette==1.8.0
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.5
+alembic==1.20.0
+psycopg[binary]==3.3.6
+pydantic==2.14.1
+pydantic-settings==2.16.0
+jinja2==3.1.6
+python-multipart==0.0.32
+itsdangerous==2.2.0
+tzdata==2026.5

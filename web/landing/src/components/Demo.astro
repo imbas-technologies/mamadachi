@@ -1,0 +1,81 @@
+---
+import { BUTTONS } from "../lib/events.mjs";
+import { newNight, screen } from "../lib/demo.mjs";
+import Icon from "./Icon.astro";
+import Shell from "./Shell.astro";
+
+const s = screen(newNight());
+// The pixel face from the enclosure model, and the same face asleep.
+const AWAKE = [
+  "................", ".....######.....", "...##......##...", "..#..........#..",
+  ".#............#.", ".#..##....##..#.", "#...##....##...#", "#......##......#",
+  "#..#........#..#", "#...#......#...#", "#....######....#", ".#............#.",
+  ".#............#.", "..#..........#..", "...##......##...", ".....######.....",
+];
+const ASLEEP = AWAKE.map((row, i) =>
+  i === 5 ? ".#............#." : i === 6 ? "#..###....###..#" : i === 8 || i === 9 ? "#..............#" : i === 10 ? "#......##......#" : row,
+);
+const pixels = (art) => art.flatMap((row, y) => [...row].flatMap((c, x) => (c === "#" ? [`M${x} ${y}h1v1h-1z`] : []))).join("");
+---
+<div class="demo" id="demo">
+  <div class="pair">
+    <div class="egg front">
+      <Shell side="front" />
+      {BUTTONS.map((b, i) => (
+        <button
+          type="button"
+          class={`cap ${b.cat}`}
+          data-press={b.slug}
+          aria-label={`Log: ${b.label}`}
+          title={b.label}
+          style={`left:${((280 + (i % 2 ? 140 : -140)) / 560) * 100}%;top:${((410 + (Math.floor(i / 2) - 1.5) * 120) / 750) * 100}%`}
+        ><span><Icon name={b.icon} /></span></button>
+      ))}
+    </div>
+    <div class="egg back">
+      <Shell side="back" />
+      <div class="epaper">
+        <p class="e-top"><span data-s="clock">{s.clock}</span><span data-s="totals">{s.totals}</span></p>
+        <div class="e-fed">
+          <div><span>Fed</span><strong data-s="fed">{s.fed}</strong></div>
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <path class="awake" d={pixels(AWAKE)} /><path class="asleep" d={pixels(ASLEEP)} />
+          </svg>
+        </div>
+        <div class="e-row">
+          <div class="e-next"><span>Next side</span><strong data-s="next">{s.next}</strong></div>
+          <div><span data-s="state">{s.state}</span><strong data-s="stateFor">{s.stateFor}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="demo-foot">
+    <p id="demo-says" role="status">It’s 3:12 am. Go on, press one.</p>
+    <button type="button" class="quiet" id="demo-wait">Skip an hour</button>
+  </div>
+</div>
+
+<script>
+  import { newNight, press, screen, wait } from "../lib/demo.mjs";
+
+  const root = document.getElementById("demo")!;
+  const says = document.getElementById("demo-says")!;
+  const night = newNight();
+
+  function draw(message: string) {
+    const s: Record<string, string> = screen(night);
+    root.querySelectorAll<HTMLElement>("[data-s]").forEach((el) => (el.textContent = s[el.dataset.s!]));
+    root.classList.toggle("is-asleep", night.asleep);
+    says.textContent = message;
+    // E-paper blinks once when it redraws.
+    root.querySelector(".epaper")!.animate([{ filter: "invert(1)" }, { filter: "none" }], { duration: 160, easing: "steps(2)" });
+  }
+  root.querySelectorAll<HTMLElement>("[data-press]").forEach((b) =>
+    b.addEventListener("click", () => draw(press(night, b.dataset.press!))),
+  );
+  document.getElementById("demo-wait")!.addEventListener("click", () => {
+    wait(night, 60);
+    const s = screen(night);
+    draw(`Now it’s ${s.clock}. The screen kept count.`);
+  });
+</script>

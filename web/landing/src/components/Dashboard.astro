@@ -1,0 +1,41 @@
+---
+import days from "../data/sample-week.json";
+const pct = (m) => `${((m / 1440) * 100).toFixed(2)}%`;
+const time = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "am" : "pm"}`;
+const mean = (f) => days.reduce((n, d) => n + f(d), 0) / days.length;
+const feeds = mean((d) => d.feed.length).toFixed(1);
+const sleep = Math.round(mean((d) => d.sleep.reduce((n, [a, b]) => n + b - a, 0)));
+const diapers = mean((d) => d.wet.length + d.dirty.length).toFixed(1);
+---
+<figure class="dash">
+  <div class="dash-now">
+    <div><span>Since last feed</span><strong>2h 09m</strong></div>
+    <div class="dash-side"><span>Next side</span><strong>Left</strong></div>
+  </div>
+  <div class="dash-chart">
+    <div class="dash-head">
+      <h3>Ten days at a glance</h3>
+      <ul class="legend"><li><i class="k-sleep"></i>Sleep</li><li><i class="k-feed"></i>Feed</li><li><i class="k-wet"></i>Wet</li><li><i class="k-dirty"></i>Dirty</li></ul>
+    </div>
+    <div class="hours" aria-hidden="true"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span></div>
+    <div class="rows" role="img" aria-label={`Sample chart of ten days, one row a day. On average ${feeds} feeds, ${diapers} diapers and ${Math.round(sleep / 60)} hours of sleep a day.`}>
+      {days.map((d) => (
+        <div class="day">
+          <b>{d.label}</b>
+          <div class="track">
+            {d.sleep.map(([a, b]) => <i class="k-sleep" title={`Sleep, ${time(a)} to ${time(b % 1440)}`} style={`left:${pct(a)};width:${pct(b - a)}`} />)}
+            {d.wet.map((m) => <i class="k-wet" title={`Wet diaper, ${time(m)}`} style={`left:${pct(m)}`} />)}
+            {d.dirty.map((m) => <i class="k-dirty" title={`Dirty diaper, ${time(m)}`} style={`left:${pct(m)}`} />)}
+            {d.feed.map((m) => <i class="k-feed" title={`Feed, ${time(m)}`} style={`left:${pct(m)}`} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <dl class="dash-avg">
+    <div><dt>Feeds a day</dt><dd>{feeds}</dd></div>
+    <div><dt>Sleep a day</dt><dd>{Math.floor(sleep / 60)}h {sleep % 60}m</dd></div>
+    <div><dt>Diapers a day</dt><dd>{diapers}</dd></div>
+  </dl>
+  <figcaption>Design preview with made-up data.</figcaption>
+</figure>

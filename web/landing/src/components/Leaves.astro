@@ -1,0 +1,82 @@
+---
+// Tropical leaves that frame the device. The shapes are worked out here, once,
+// when the site is built. Each leaf grows upwards from its stem at 0,0.
+const { defs = true } = Astro.props; // the shapes are only needed once per page
+const n = (v) => Math.round(v * 10) / 10;
+
+// A palm frond: a bending stem with narrow leaflets that shrink towards the tip.
+function palm(length = 400, bend = 90, count = 17) {
+  const at = (t) => [bend * t * t, -length * t];
+  let leaflets = "";
+  for (let i = 0; i < count; i++) {
+    const t = 0.16 + (0.84 * i) / (count - 1);
+    const [x, y] = at(t);
+    const stem = Math.atan2(-length, 2 * bend * t);
+    const size = 150 * Math.sin(Math.PI * (0.2 + 0.72 * t)) + 14;
+    for (const s of i === count - 1 ? [0] : [-1, 1]) {
+      const a = stem + s * (1.05 - 0.5 * t);
+      const droop = 0.3 * size;
+      const tip = [x + size * Math.cos(a), y + size * Math.sin(a) + droop * 0.6];
+      const mid = [x + size * 0.5 * Math.cos(a), y + size * 0.5 * Math.sin(a)];
+      const w = size * 0.085;
+      const [px, py] = [-Math.sin(a) * w, Math.cos(a) * w];
+      leaflets += `M${n(x)} ${n(y)}Q${n(mid[0] + px)} ${n(mid[1] + py)} ${n(tip[0])} ${n(tip[1])}Q${n(mid[0] - px)} ${n(mid[1] - py)} ${n(x)} ${n(y)}Z`;
+    }
+  }
+  return { leaflets, stem: `M0 0Q0 ${-length / 2} ${bend} ${-length}` };
+}
+
+// Monstera: a heart with long slits between the side veins.
+const heart = "M0 0C-34 34-120 26-146-44C-172-124-108-236 0-300C108-236 172-124 146-44C120 26 34 34 0 0Z";
+const ribs = [-28, -76, -124, -170, -212];
+const slits = ribs.flatMap((y, i) => [-1, 1].map((s) => {
+  const from = 46 - i * 5;
+  return `M${s * from} ${y - 8}Q${s * 110} ${y - 34} ${s * 200} ${y - 22 + i * 3}L${s * 200} ${y - 44 + i * 3}Q${s * 110} ${y - 48} ${s * from} ${y - 8}Z`;
+})).join("");
+const monsteraVeins = "M0 0V-286" + ribs.map((y) => `M0 ${y + 18}Q-60 ${y + 2}-116 ${y - 8}M0 ${y + 18}Q60 ${y + 2} 116 ${y - 8}`).join("");
+
+// A broad banana leaf.
+const blade = "M0 0C-66-70-82-230-14-400C70-250 74-84 0 0Z";
+const bladeVeins = "M0 0Q-8-200-14-392" + Array.from({ length: 9 }, (_, i) => {
+  const y = -56 - i * 34;
+  const w = 46 * Math.sin((Math.PI * (i + 2)) / 12) + 4;
+  return `M-4 ${y}q${n(-w / 2)}-14 ${n(-w)}-34M-4 ${y}q${n(w / 2)}-14 ${n(w)}-34`;
+}).join("");
+const p = palm();
+
+// Placed on a 520 x 760 patch pinned to the left edge. The right side is the
+// same patch flipped, with its own order so the two sides don't mirror exactly.
+const left = [
+  ["palm", -30, 330, 34, 1.0, "far"],
+  ["blade", -40, 560, 62, 0.95, "mid"],
+  ["palm", -40, 640, 92, 0.85, "far"],
+  ["monstera", 40, 610, 28, 0.82, "near"],
+  ["monstera", -20, 250, 70, 0.62, "mid"],
+];
+const right = [
+  ["palm", -30, 420, 48, 1.05, "far"],
+  ["blade", -50, 300, 40, 0.9, "mid"],
+  ["monstera", 20, 420, 58, 0.78, "near"],
+  ["palm", -30, 690, 70, 0.8, "far"],
+  ["blade", -40, 690, 48, 0.75, "mid"],
+];
+---
+<div class="leaves" aria-hidden="true">
+  {defs && <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <mask id="slits" maskUnits="userSpaceOnUse" x="-200" y="-320" width="400" height="380"><rect x="-200" y="-320" width="400" height="380" fill="#fff" /><path d={slits} fill="#000" /></mask>
+      <g id="palm"><path d={p.leaflets} /><path class="vein" d={p.stem} /></g>
+      <g id="monstera"><path class="stalk" d="M0-10Q-10 60-50 130" /><g mask="url(#slits)"><path d={heart} /><path class="vein" d={monsteraVeins} /></g></g>
+      <g id="blade"><path d={blade} /><path class="vein" d={bladeVeins} /></g>
+    </defs>
+  </svg>}
+  {[left, right].map((side, k) => (
+    <svg class={k ? "side right" : "side left"} viewBox="0 0 520 760">
+      {side.map(([kind, x, y, turn, size, depth], i) => (
+        <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>
+          <use class={`leaf ${depth}`} href={`#${kind}`} style={`animation-delay:${-(i * 2.3 + k * 1.7)}s`} />
+        </g>
+      ))}
+    </svg>
+  ))}
+</div>

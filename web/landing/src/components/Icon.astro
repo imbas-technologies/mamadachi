@@ -1,0 +1,13 @@
+---
+const { name } = Astro.props;
+const letter = name === "L" || name === "R";
+---
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  {letter && <text x="12" y="18" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor" stroke="none">{name}</text>}
+  {name === "bottle" && <><path d="M10 6.5V4.8a2 2 0 0 1 4 0v1.7" /><path d="M8 6.8h8" /><path d="M9 7v2L7.5 11.500V19a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2v-7.500L15 9V7" /><path d="M8 15h4" /></>}
+  {name === "drop" && <path d="M12 3.500c3.5 4.2 5.8 7.1 5.8 10.700a5.8 5.8 0 0 1-11.6 0C6.2 10.6 8.5 7.7 12 3.500Z" />}
+  {name === "poop" && <><path d="M9 10.5a3 3 0 0 1 1.5-5.500c1.5-.2 2-1 1.8-2 2.5.5 3.7 2.3 2.9 4.300M8.5 10.500h7a2.7 2.7 0 0 1 0 5.400h-7a2.7 2.7 0 0 1 0-5.400Z" /><rect x="3.5" y="15.9" width="17" height="5.3" rx="2.650" /></>}
+  {name === "moon" && <path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10Z" />}
+  {name === "pump" && <><path d="M3.5 5.500a6 6 0 0 0 0 9l5.5-3v-3Z" /><path d="M9 10h7.500v3" /><path d="M12.5 13h8v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2Z" /></>}
+  {name === "pill" && <g transform="rotate(-45 12 12)"><rect x="3.5" y="8" width="17" height="8" rx="4" /><path d="M12 8v8" /></g>}
+</svg>

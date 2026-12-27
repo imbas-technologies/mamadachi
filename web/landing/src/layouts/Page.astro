@@ -1,0 +1,36 @@
+---
+import "@fontsource-variable/gabarito/wght.css";
+import "@fontsource/jersey-10/latin.css";
+import "../styles/site.css";
+const {
+  title,
+  description = "A small clip-on with eight buttons and a screen. Log feeds, sleep and diapers without your phone.",
+  noindex = false,
+} = Astro.props;
+const image = new URL("/share.png", Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#10333a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+    <footer class="foot wrap">
+      <p>Mamadachi is made by <a href="https://imbas.tech">Imbas Technologies LLC</a>.</p>
+      <p><a href="/privacy">Privacy</a> <a href="https://imbas.tech/contact/">Contact</a></p>
+    </footer>
+  </body>
+</html>

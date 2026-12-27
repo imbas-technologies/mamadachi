@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+{% block content %}
+<div data-autorefresh="120">
+{{ ui.alerts(s.alerts) }}
+
+<section class="hero card">
+  <div class="hero-main">
+    <p class="eyebrow">Since last feed</p>
+    {% if s.last_feed %}
+    <p class="hero-num" data-since="{{ f.unix(s.last_feed.start) }}">{{ f.duration((s.now - s.last_feed.start).total_seconds()) }}</p>
+    <p class="muted">{{ s.last_feed.label }} · started {{ f.when(s.last_feed.start) if f.local(s.last_feed.start).date() != today else f.time(s.last_feed.start) }}
+      {% if s.feed_interval_min %}<br>Usually every {{ f.duration(s.feed_interval_min * 60) }} this week{% endif %}</p>
+    {% else %}
+    <p class="hero-num">–</p>
+    <p class="muted">No feeds logged yet.</p>
+    {% endif %}
+  </div>
+  {% if s.next_side %}
+  <div class="next-side">
+    <span class="eyebrow">Next side</span>
+    <strong>{{ 'Left' if s.next_side == 'L' else 'Right' }}</strong>
+  </div>
+  {% endif %}
+</section>
+
+{% set running = s.open | rejectattr("kind.category", "equalto", "sleep") | list %}
+{% if running %}
+<section class="card running">
+  <h2>In progress</h2>
+  <ul class="plain">
+    {% for ev in running %}
+    <li>
+      <span><span class="emoji" aria-hidden="true">{{ ev.kind.emoji }}</span> {{ ev.kind.label }} since {{ f.time(ev.started_at) }}
+        · <strong data-since="{{ f.unix(ev.started_at) }}">{{ f.duration((s.now - ev.started_at).total_seconds()) }}</strong></span>
+      <form method="post" action="/events/{{ ev.id }}/end"><input type="hidden" name="next" value="/"><button class="btn btn-small">End now</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="tiles" aria-label="Today so far">
+  <div class="tile">
+    <p class="tile-label"><span class="dot cat-sleep"></span>{% if s.sleeping %}Asleep{% else %}Awake{% endif %}</p>
+    {% if s.sleeping %}
+    <p class="tile-value" data-since="{{ f.unix(s.sleeping.started_at) }}">{{ f.duration((s.now - s.sleeping.started_at).total_seconds()) }}</p>
+    <p class="tile-sub">since {{ f.time(s.sleeping.started_at) }}</p>
+    {% elif s.last_sleep and s.last_sleep.ended_at %}
+    <p class="tile-value" data-since="{{ f.unix(s.last_sleep.ended_at) }}">{{ f.duration((s.now - s.last_sleep.ended_at).total_seconds()) }}</p>
+    <p class="tile-sub">woke at {{ f.time(s.last_sleep.ended_at) }}</p>
+    {% else %}
+    <p class="tile-value">–</p><p class="tile-sub">no sleep logged</p>
+    {% endif %}
+  </div>
+  <div class="tile">
+    <p class="tile-label"><span class="dot cat-sleep"></span>Sleep today</p>
+    <p class="tile-value">{{ f.duration(s.today.sleep_min * 60) if s.today.sleep_min else '0m' }}</p>
+    <p class="tile-sub">{% if s.avg.sleep_min is not none %}7-day avg {{ f.duration(s.avg.sleep_min * 60) }}{% else %}&nbsp;{% endif %}</p>
+  </div>
+  <div class="tile">
+    <p class="tile-label"><span class="dot cat-feeding"></span>Feeds today</p>
+    <p class="tile-value">{{ s.today.feeds }}</p>
+    <p class="tile-sub">{% if s.avg.feeds is not none %}7-day avg {{ '%.1f' % s.avg.feeds }}{% else %}&nbsp;{% endif %}</p>
+  </div>
+  <div class="tile">
+    <p class="tile-label"><span class="dot cat-diaper"></span>Diapers today</p>
+    <p class="tile-value">{{ s.today.wet }} <small>wet</small> · {{ s.today.dirty }} <small>dirty</small></p>
+    <p class="tile-sub">{% if s.avg.wet is not none %}7-day avg {{ '%.1f' % s.avg.wet }} · {{ '%.1f' % s.avg.dirty }}{% else %}&nbsp;{% endif %}
+      {% if s.last_diaper %}<br>last {{ f.ago(s.last_diaper.started_at, s.now) }}{% endif %}</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Log now</h2>
+    <p class="muted small">Same as pressing the button on the Mamadachi.</p>
+  </div>
+  <div class="quick">
+    {% for k in quick %}
+    <form method="post" action="/quick">
+      <input type="hidden" name="kind" value="{{ k.slug }}">
+      <input type="hidden" name="next" value="/">
+      <button class="quick-btn cat-{{ k.category }}{% if k.slug in open_slugs %} is-open{% endif %}">
+        <span class="emoji" aria-hidden="true">{{ k.emoji }}</span>
+        <span>{% if k.slug in open_slugs %}End {{ k.label | lower }}{% else %}{{ k.label }}{% endif %}</span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Today</h2>
+    {{ ui.rhythm_legend() }}
+  </div>
+  {{ ui.rhythm_chart([row], f, compact=true) }}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent</h2>
+    <a href="/log" class="small">Full log →</a>
+  </div>
+  {% if s.recent %}
+  <ul class="events">
+    {% for ev in s.recent %}{{ ui.event_row(ev, f, s.now, show_day=(f.local(ev.started_at).date() != today)) }}{% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted empty">Nothing yet. Press a button on the Mamadachi, or tap one above.</p>
+  {% endif %}
+</section>
+
+{% if s.device %}
+<p class="device-chip muted">
+  <a href="/device">{{ s.device.name }}</a> ·
+  {% if s.device.last_seen_at %}synced <span data-ago="{{ f.unix(s.device.last_seen_at) }}">{{ f.ago(s.device.last_seen_at, s.now) }}</span>{% else %}never synced{% endif %}
+  {% if s.device.battery_mv %} · battery {{ s.device.battery_mv | battery_pct }}%{% if s.device.charging %} (charging){% endif %}{% endif %}
+</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+---
+import Page from "../layouts/Page.astro";
+import Leaves from "../components/Leaves.astro";
+import Demo from "../components/Demo.astro";
+import Signup from "../components/Signup.astro";
+import Dashboard from "../components/Dashboard.astro";
+import Icon from "../components/Icon.astro";
+import { BUTTONS } from "../lib/events.mjs";
+
+const compare = [
+  ["Works half asleep, in the dark", "Not really", "If you find the app", "Press a button"],
+  ["Keeps you off your phone", "Yes", "No", "Yes"],
+  ["Tells you when the last feed was", "You do the math", "Yes", "On the screen"],
+  ["Anyone can pick it up and use it", "Yes", "With the app and an invite", "Yes"],
+  ["Shows you patterns", "No", "Yes", "Yes, on the dashboard"],
+  ["Costs nothing", "Nearly", "Often", "No"],
+];
+
+const questions = [
+  ["When can I buy one?", "We don’t have a date yet, and we won’t guess. Join the list and we’ll email you when you can order one."],
+  ["What will it cost?", "We haven’t set the price. You’ll see the full cost, including any optional extras, before you order."],
+  ["Does it need my phone?", "Not for logging, and not for checking the last feed. You’ll use a phone or computer to set it up and to see your dashboard."],
+  ["What if there’s no Wi-Fi?", "It’s designed to save every press and send them when it’s back on your Wi-Fi. The screen keeps counting either way."],
+  ["How long does the battery last?", "We haven’t measured it on a finished device, so we won’t quote a number yet. It charges over USB-C."],
+  ["Can I get my data out?", "Yes. The dashboard already exports everything as a spreadsheet, which is handy for a pediatrician visit."],
+  ["Is it a toy or a medical device?", "Neither. It looks like a toy, but it’s for parents, not for babies to play with. It’s a logbook, and it doesn’t give medical advice."],
+];
+---
+<Page title="Mamadachi: baby tracking without your phone">
+  <header class="night">
+    <nav class="wrap nav">
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="26" height="30" />Mamadachi</a>
+      <a class="nav-join" href="#join">Join the list</a>
+    </nav>
+    <div class="scene">
+      <Leaves />
+      <Demo />
+    </div>
+    <div class="wrap hero-words">
+      <h1>Log every feed without picking up your phone.</h1>
+      <p class="lead">Mamadachi is a small clip-on with eight buttons and a screen. Press one for each feed, nap or diaper. The screen tells you how long since the last feed and which side is next.</p>
+      <Signup id="hero" />
+      <p class="stage">Not for sale yet. We’re building the first version now.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap how">
+      <h2>Press, flip, go back to sleep.</h2>
+      <div class="three">
+        <div><h3>Press</h3><p>One button for each thing. No unlocking, no app to find, no messages waiting for you at 3 am.</p></div>
+        <div><h3>Flip</h3><p>The screen on the back shows the last feed, the next side and how long the baby has been asleep. It’s e-paper, like an e-reader, with a light you can dim or turn off.</p></div>
+        <div><h3>Forget about it</h3><p>At home it sends the day to your dashboard over Wi-Fi. Out and about, it holds on to every press until you’re back.</p></div>
+      </div>
+    </section>
+
+    <section class="buttons">
+      <div class="wrap split">
+        <div>
+          <h2>Eight buttons, and you choose what they do.</h2>
+          <p>These are the ones it starts with. Past the newborn days? Swap in solids, tummy time or bath from your settings.</p>
+        </div>
+        <ul class="eight">
+          {BUTTONS.map((b) => <li><span class={`cap ${b.cat}`}><span><Icon name={b.icon} /></span></span>{b.label}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap patterns">
+      <div class="patterns-words">
+        <h2>See the pattern you were too tired to notice.</h2>
+        <p>Every press lands on a private dashboard. Look back over days of sleep and feeds, fix the one you forgot, or save it all as a spreadsheet for your pediatrician.</p>
+      </div>
+      <Dashboard />
+    </section>
+
+    <section class="wrap versus">
+      <h2>How it compares</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison table">
+        <table>
+          <thead><tr><td></td><th scope="col" class="us">Mamadachi</th><th scope="col">Notebook</th><th scope="col">Phone app</th></tr></thead>
+          <tbody>
+            {compare.map(([what, a, b, c]) => <tr><th scope="row">{what}</th><td class="us">{c}</td><td>{a}</td><td>{b}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="stage-section">
+      <div class="wrap split">
+        <div>
+          <h2>Where we are</h2>
+          <p>Mamadachi is a small project from Imbas Technologies, an engineering company. We’d rather show you the real state of it than a countdown.</p>
+        </div>
+        <ol class="steps">
+          <li class="done"><b>Working</b><span>The dashboard, tested with made-up baby data. The screen, running on our bench.</span></li>
+          <li class="done"><b>Ordered</b><span>Version 3 of the circuit board, with all eight buttons, and the parts to go on it.</span></li>
+          <li class="now"><b>Now</b><span>Building the first version, writing the software inside and redesigning the case.</span></li>
+          <li><b>Next</b><span>Weeks of real use at home, then a small group of test families.</span></li>
+          <li><b>Before we sell it</b><span>Radio and battery safety testing. Then we’ll set a price and a date.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap faq">
+      <h2>Questions</h2>
+      <div>
+        {questions.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+    <section class="night join" id="join">
+      <Leaves defs={false} />
+      <div class="wrap">
+        <h2>Want one when it’s ready?</h2>
+        <p class="lead">Leave your email. If you’d like to try an early one and tell us what’s wrong with it, tick the box.</p>
+        <Signup id="end" />
+      </div>
+    </section>
+  </main>
+</Page>
+
+<script>import "../scripts/signup.ts";</script>

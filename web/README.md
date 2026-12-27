@@ -22,7 +22,7 @@ In `npm run dev`, signups are printed in the terminal unless you fill in `.env` 
 ## Put it on Vercel
 
 1. Import `imbas-technologies/mamadachi` from GitHub.
-2. Set **Root Directory** to `web`. Vercel recognises Astro by itself.
+2. Set **Root Directory** to `web`. `vercel.json` tells it to use Astro.
 3. In a Supabase project, run `db/waitlist.sql` once.
 4. In Vercel, set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, and `SITE_URL` once there's a domain. Redeploy after changing any of them.
 5. Sign up once on the live page and check that the row is in the `waitlist` table.

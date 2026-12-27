@@ -1,4 +1,4 @@
--- People who asked to hear about Mamadachi. Run once in the Supabase SQL editor.
+-- People who asked to hear about Mamadachi.
 create table public.waitlist (
   email text primary key check (email = lower(email) and email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' and length(email) <= 254),
   wants_to_test boolean not null default false,

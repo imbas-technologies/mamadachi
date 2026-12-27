@@ -1,4 +1,4 @@
-// The rules behind the hero demo. They copy the real backend (../app/services/stats.py):
+// The rules behind the hero demo. The dashboard should follow the same ones:
 // feeding presses within 30 minutes are one feed, and the next side is the
 // opposite of the side the last nursing feed started on.
 const FEED_GAP = 30;

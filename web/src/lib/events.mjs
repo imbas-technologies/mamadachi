@@ -1,5 +1,4 @@
 // The default button layout, in the order of the buttons on the board (SW1 to SW8).
-// Keep in step with DEFAULT_BUTTONS in ../app/services/catalog.py.
 export const BUTTONS = [
   { slug: "nurse_left", label: "Nursing, left", cat: "feeding", icon: "L" },
   { slug: "nurse_right", label: "Nursing, right", cat: "feeding", icon: "R" },

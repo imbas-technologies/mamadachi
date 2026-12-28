@@ -2,10 +2,9 @@
 const { id } = Astro.props;
 ---
 <form class="signup" action="/api/waitlist" method="post" data-signup>
-  <label for={`${id}-email`}>Your email</label>
   <div class="field">
     <input id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
-    <button class="cta">Join the list</button>
+    <button class="cta">Join the waitlist</button>
   </div>
   <label class="check"><input type="checkbox" name="wants_to_test" value="yes" /> I’d like to help test an early one</label>
   <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>

@@ -12,12 +12,12 @@ import { DESCRIPTION, TITLE } from "../data/site.mjs";
 import { homepageJsonLd } from "../lib/structured-data.mjs";
 
 const compare = [
-  ["Works half asleep, in the dark", "Not really", "If you find the app", "Press a button"],
+  ["Works in the dark", "No", "Blinds you at night", "At the press a button"],
   ["Keeps you off your phone", "Yes", "No", "Yes"],
   ["Tells you when the last feed was", "You do the math", "Yes", "On the screen"],
   ["Anyone can pick it up and use it", "Yes", "With the app and an invite", "Yes"],
-  ["Shows you patterns", "No", "Yes", "Yes, on the dashboard"],
-  ["Costs nothing", "Nearly", "Often", "No"],
+  ["Shows you patterns in your data", "No", "Sometimes", "Yes, on the dashboard"],
+  ["Requires a subscription", "No", "Usually", "No"],
 ];
 ---
 <Page title={TITLE} description={DESCRIPTION}>
@@ -25,7 +25,7 @@ const compare = [
   <header class="night">
     <nav class="wrap nav">
       <a class="brand" href="/"><img src="/icon.svg" alt="" width="26" height="30" />Mamadachi</a>
-      <a class="nav-join" href="#join">Join the list</a>
+      <a class="nav-join" href="#join">Join the waitlist</a>
     </nav>
     <div class="scene">
       <Leaves />
@@ -33,7 +33,7 @@ const compare = [
     </div>
     <div class="wrap hero-words">
       <h1>Log every <Swap /> <br />without picking up your phone.</h1>
-      <p class="lead">Mamadachi is a small clip-on with eight buttons and a screen. Press one for each feed, nap or diaper. The screen tells you how long since the last feed and which side is next.</p>
+      <p class="lead">The Mamadachi is a small clip-on helper made for logging your baby through the day. Press a button to log each feed, nap or diaper. The screen lets you see how your baby is doing at any moment.</p>
       <Signup id="hero" />
       <p class="stage">Not for sale yet. We’re building the first version now.</p>
     </div>
@@ -41,19 +41,19 @@ const compare = [
 
   <main>
     <section class="wrap how">
-      <h2>Press, flip, go back to sleep.</h2>
+      <h2>Press, flip, then go back to sleep.</h2>
       <div class="three">
-        <div><h3>Press</h3><p>One button for each thing. No unlocking, no app to find, no messages waiting for you at 3 am.</p></div>
-        <div><h3>Flip</h3><p>The screen on the back shows the last feed, the next side and how long the baby has been asleep. It’s e-paper, like an e-reader, with a light you can dim or turn off.</p></div>
-        <div><h3>Forget about it</h3><p>At home it sends the day to your dashboard over Wi-Fi. Out and about, it holds on to every press until you’re back.</p></div>
+        <div><h3>Press</h3><p>One button for each event, feeding, diaper change, pumping, or a custom action. No phone, no app, and no notebook at 3 AM.</p></div>
+        <div><h3>Flip</h3><p>The screen on the back shows the latest data from your baby, when the last feeding was, the last poopy diaper, or how long baby's been sleeping. It’s a soft e-paper display with a dimmable night light included.</p></div>
+        <div><h3>Forget about it</h3><p>The Mamadachi sends the day's data to your dashboard over home Wi-Fi. Out and about, it holds on to every press until you’re home again.</p></div>
       </div>
     </section>
 
     <section class="buttons">
       <div class="wrap split">
         <div>
-          <h2>Eight buttons, and you choose what they do.</h2>
-          <p>These are the ones it starts with. Past the newborn days? Swap in solids, tummy time or bath from your settings.</p>
+          <h2>Eight buttons, use preset events or create your own.</h2>
+          <p>The Mamadachi ships with eight preset functions common to most babies. If you want to change what each one does, just visit your dashboard to mix and match.<br>Or is baby past the newborn days? Swap in solids, tummy time, and baths instead.</p>
         </div>
         <ul class="eight">
           {BUTTONS.map((b) => <li><span class={`cap ${b.cat}`}><span><Icon name={b.icon} /></span></span>{b.label}</li>)}
@@ -63,8 +63,8 @@ const compare = [
 
     <section class="wrap patterns">
       <div class="patterns-words">
-        <h2>See the pattern you were too tired to notice.</h2>
-        <p>Every press lands on a private dashboard. Look back over days of sleep and feeds, fix the one you forgot, or save it all as a spreadsheet for your pediatrician.</p>
+        <h2>Track Babys growth over time.</h2>
+        <p>Button presses show on your private dashboard. Look back over days of sleep and feeds, fix any that you forgot, or export it all as a spreadsheet for your pediatrician.</p>
       </div>
       <Dashboard />
     </section>

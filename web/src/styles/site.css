@@ -98,27 +98,34 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
 
 /* ---------- the device ---------- */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 28px); }
-.egg { position: relative; max-width: 300px; width: 100%; margin-inline: auto; }
+.egg { position: relative; max-width: 300px; width: 100%; margin-inline: auto; container-type: inline-size; perspective: 900px; }
 .front { rotate: -4deg; }
 .back { rotate: 4deg; }
-.shell { display: block; width: 100%; height: auto; }
-.front { --body: var(--shell); --side: #d98fa1; --hi: #ffd9e1; }
-.back { --body: #f3e6d6; --side: #cdb79d; --hi: #fdf6ec; }
-.loop, .edge { fill: var(--side); }
-.rim { fill: var(--hi); }
-.face { fill: var(--body); }
-.window { fill: #26383c; }
+/* --mm is one millimetre of the real device, so depths match the drawing. */
+.solid { --mm: calc(100cqw / 56); position: relative; aspect-ratio: 56 / 75; transform-style: preserve-3d; }
+.front { --near: var(--shell); --near-side: #d98fa1; --near-hi: #ffd9e1; --far: #f3e6d6; --far-side: #cdb79d; }
+.back { --near: #f3e6d6; --near-side: #cdb79d; --near-hi: #fdf6ec; --far: var(--shell); --far-side: #d98fa1; }
+.body { position: absolute; inset: 9.33% 0 0; transform-style: preserve-3d; }
+.body i, .body b, .loop { position: absolute; transform: translateZ(calc(var(--z) * var(--mm))); }
+.body i { --side: var(--near-side); --hi: var(--near-hi); border-radius: 50%; background: color-mix(in oklab, var(--hi) var(--light), var(--side)); }
+.body i.far { --side: var(--far-side); --hi: var(--far); }
+.body i:last-of-type { background: var(--near); }
+.loop { inset: 0 0 auto; width: 100%; display: block; fill: color-mix(in oklab, var(--loop), #000 14%); --loop: #cdb79d; }
+.loop.top { fill: var(--loop); }
+.window { --z: 9.5; left: 20.7%; right: 20.7%; top: 25%; aspect-ratio: 1; border-radius: 9%; background: #26383c; }
 
 .cap { display: grid; place-items: center; border-radius: 50%; border: 0; padding: 0; background: none; color: #fff; --c: var(--ink); }
 .cap.sleep { --c: var(--sleep); } .cap.feeding { --c: var(--feeding); } .cap.diaper { --c: var(--diaper); }
 .cap.pump { --c: var(--pump); } .cap.health { --c: var(--health); }
 .cap > span { display: grid; place-items: center; width: 84%; aspect-ratio: 1; border-radius: 50%; background: var(--c); box-shadow: 0 0.28em 0 color-mix(in oklab, var(--c), #000 32%); transition: transform 0.07s, box-shadow 0.07s; }
 .cap svg { width: 56%; display: block; }
-.front .cap { position: absolute; width: 21.4%; aspect-ratio: 1; translate: -50% -50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.front .cap { position: absolute; width: 21.4%; aspect-ratio: 1; transform: translate(-50%, -50%) translateZ(calc(9.4 * var(--mm))); transform-style: preserve-3d; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .front .cap:hover > span { background: color-mix(in oklab, var(--c), #fff 12%); }
-.front .cap:active > span { transform: translateY(0.24em); box-shadow: 0 0.04em 0 color-mix(in oklab, var(--c), #000 32%); }
+.front .cap::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: color-mix(in oklab, var(--c), #000 32%); transform: translateZ(calc(0.6 * var(--mm))); }
+.front .cap > span { box-shadow: none; transform: translateZ(calc(1.9 * var(--mm))); }
+.front .cap:active > span { transform: translateZ(calc(0.8 * var(--mm))); }
 
-.epaper { position: absolute; left: 23.3%; top: 34.3%; width: 53.4%; aspect-ratio: 1; container-type: inline-size; background: #eceee6; color: #161a19; font-family: var(--pixel); overflow: hidden; border-radius: 2px; }
+.epaper { transform: translateZ(calc(9.8 * var(--mm))); position: absolute; left: 23.3%; top: 34.3%; width: 53.4%; aspect-ratio: 1; container-type: inline-size; background: #eceee6; color: #161a19; font-family: var(--pixel); overflow: hidden; border-radius: 2px; }
 .epaper p, .epaper div { line-height: 1; }
 .epaper strong { display: block; font-weight: 400; white-space: nowrap; }
 .epaper > * { font-size: 11cqw; }
@@ -158,13 +165,10 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
   25% { rotate: calc(var(--swing) * 0.7deg); animation-timing-function: ease-in-out; }
   75% { rotate: calc(var(--swing) * -0.7deg); animation-timing-function: ease-in-out; }
 }
-/* The device hangs from its loop. The two sides drift out of step. */
-.egg { animation: hang 7s ease-in-out infinite alternate; }
-.egg.back { animation-duration: 8.5s; animation-delay: -4s; }
-@keyframes hang {
-  from { transform: translateY(calc(-47% - 3px)) rotate(-1.1deg) translateY(47%); }
-  to { transform: translateY(calc(-47% + 3px)) rotate(1.1deg) translateY(47%); }
-}
+/* The device turns slowly on its upright axis, the two sides out of step. */
+.solid { animation: turn 9s ease-in-out infinite alternate; }
+.back .solid { animation-delay: -5s; }
+@keyframes turn { from { transform: rotateX(1.5deg) rotateY(-13deg); } to { transform: rotateX(-1deg) rotateY(13deg); } }
 
 /* ---------- daylight ---------- */
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 56px); margin-top: 40px; }
@@ -276,5 +280,7 @@ details p { padding: 0 32px 20px 0; color: var(--ink-2); max-width: 40em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cap > span, .cta { transition: none; }
-  .leaf, .egg, .egg.back { animation: none; }
+  .leaf, .solid, .back .solid { animation: none; }
+  .solid { transform: rotateY(-16deg); }
+  .back .solid { transform: rotateY(16deg); }
 }

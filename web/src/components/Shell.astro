@@ -1,12 +1,30 @@
 ---
-// The case, drawn to the real proportions (56 x 68 mm, from the first enclosure model).
-// Units are tenths of a millimetre.
+// The case as a solid: thin ovals stacked along the depth, so the browser can
+// turn it without a 3D library or a model file. Sizes are in millimetres, from
+// the first enclosure model (56 x 68 x 18.6 mm). When the new enclosure is
+// ready, change the numbers here.
 const { side } = Astro.props;
+const W = 56, H = 68, HALF = 9.3, ROUND = 4.5;
+const n = (v) => Math.round(v * 100) / 100;
+
+// The rounded edge nearest the viewer gets the most layers, because it shows most.
+const edge = (steps, sign) => Array.from({ length: steps }, (_, i) => {
+  const a = ((i + 1) / steps) * (Math.PI / 2);
+  return { z: sign * (HALF - ROUND + ROUND * Math.sin(a)), inset: ROUND * (1 - Math.cos(a)), light: Math.sin(a) ** 2 };
+});
+const layers = [
+  ...edge(3, -1).reverse(),
+  ...[-4.8, -2.9, -1, 1, 2.9, 4.8].map((z) => ({ z, inset: 0, light: 0 })),
+  ...edge(7, 1),
+];
+const loop = "M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z";
 ---
-<svg class="shell" viewBox="0 0 560 750" aria-hidden="true">
-  <path class="loop" fill-rule="evenodd" d="M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z" />
-  <ellipse class="edge" cx="280" cy="410" rx="280" ry="340" />
-  <ellipse class="rim" cx="280" cy="402" rx="274" ry="330" />
-  <ellipse class="face" cx="280" cy="404" rx="240" ry="296" />
-  {side === "back" && <rect class="window" x="116" y="240" width="328" height="328" rx="30" />}
-</svg>
+{[-3.6, -1.8, 0, 1.8, 3.6].map((z, i, all) => (
+  <svg class:list={["loop", { top: i === all.length - 1 }]} viewBox="0 0 560 100" aria-hidden="true" style={`--z:${z}`}><path fill-rule="evenodd" d={loop} /></svg>
+))}
+<div class="body" aria-hidden="true">
+  {layers.map(({ z, inset, light }) => (
+    <i class={z > 0 ? "near" : "far"} style={`--z:${n(z)};--light:${n(light * 100)}%;inset:${n((inset / H) * 100)}% ${n((inset / W) * 100)}%`} />
+  ))}
+  {side === "back" && <b class="window" />}
+</div>

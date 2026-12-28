@@ -1,30 +1,17 @@
 ---
-// The case as a solid: thin ovals stacked along the depth, so the browser can
-// turn it without a 3D library or a model file. Sizes are in millimetres, from
-// the first enclosure model (56 x 68 x 18.6 mm). When the new enclosure is
-// ready, change the numbers here.
+// The case, drawn to the real proportions (56 x 68 mm, from the first enclosure
+// model). Units are tenths of a millimetre. One flat drawing on purpose: a
+// stack of 3D layers looked the same standing still and made the page crawl.
 const { side } = Astro.props;
-const W = 56, H = 68, HALF = 9.3, ROUND = 4.5;
-const n = (v) => Math.round(v * 100) / 100;
-
-// The rounded edge nearest the viewer gets the most layers, because it shows most.
-const edge = (steps, sign) => Array.from({ length: steps }, (_, i) => {
-  const a = ((i + 1) / steps) * (Math.PI / 2);
-  return { z: sign * (HALF - ROUND + ROUND * Math.sin(a)), inset: ROUND * (1 - Math.cos(a)), light: Math.sin(a) ** 2 };
+const ROUND = 45; // the rounded edge, drawn as rings that get lighter inwards
+const rings = Array.from({ length: 7 }, (_, i) => {
+  const a = ((i + 1) / 7) * (Math.PI / 2);
+  return { inset: Math.round(ROUND * (1 - Math.cos(a)) * 10) / 10, light: Math.round(Math.sin(a) ** 2 * 100) };
 });
-const layers = [
-  ...edge(5, -1).reverse(),
-  ...Array.from({ length: 12 }, (_, i) => -4.8 + (i * 9.6) / 11).map((z) => ({ z, inset: 0, light: 0 })),
-  ...edge(7, 1),
-];
-const loop = "M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z";
 ---
-{[-3.6, -2.7, -1.8, -0.9, 0, 0.9, 1.8, 2.7, 3.6].map((z, i, all) => (
-  <svg class:list={["loop", { top: i === all.length - 1 }]} viewBox="0 0 560 100" aria-hidden="true" style={`--z:${z}`}><path fill-rule="evenodd" d={loop} /></svg>
-))}
-<div class="body" aria-hidden="true">
-  {layers.map(({ z, inset, light }) => (
-    <i class={z > 0 ? "near" : "far"} style={`--z:${n(z)};--light:${n(light * 100)}%;inset:${n((inset / H) * 100)}% ${n((inset / W) * 100)}%`} />
-  ))}
-  {side === "back" && <b class="window" />}
-</div>
+<svg class="shell" viewBox="0 0 560 750" aria-hidden="true">
+  <path class="loop" fill-rule="evenodd" d="M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z" />
+  {rings.map(({ inset, light }) => <ellipse class="ring" cx="280" cy="410" rx={280 - inset} ry={340 - inset} style={`--light:${light}%`} />)}
+  <ellipse class="face" cx="280" cy="410" rx="235" ry="295" />
+  {side === "back" && <rect class="window" x="116" y="240" width="328" height="328" rx="30" />}
+</svg>

@@ -44,6 +44,10 @@ const bladeVeins = "M0 0Q-8-200-14-392" + Array.from({ length: 9 }, (_, i) => {
 }).join("");
 const p = palm();
 
+// The space each shape needs around its stem: left, top, width, height.
+const box = { palm: [-190, -480, 460, 540], monstera: [-160, -310, 320, 450], blade: [-90, -410, 180, 425] };
+const pc = (v) => `${Math.round(v * 10000) / 100}%`;
+
 // Placed on a 520 x 760 patch pinned to the left edge. The right side is the
 // same patch flipped, with its own order so the two sides don't mirror exactly.
 const left = [
@@ -71,28 +75,36 @@ const right = [
     </defs>
   </svg>}
   {[left, right].map((side, k) => (
-    <svg class={k ? "side right" : "side left"} viewBox="0 0 520 760">
-      {side.map(([kind, x, y, turn, size, depth], i) => (
-        <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>
-          <use class={`leaf ${depth}`} href={`#${kind}`} style={`--swing:${[1, -0.8, 1.15, -0.65, 0.9][(i + k * 2) % 5]};--ahead:${((i * 7 + k * 4) % 10) * 0.05}s`} />
-        </g>
-      ))}
-    </svg>
+    <div class={k ? "side right" : "side left"}>
+      {side.map(([kind, x, y, turn, size, depth], i) => {
+        const [bx, by, bw, bh] = box[kind];
+        return (
+          <svg
+            class={`leaf ${depth}`}
+            viewBox={box[kind].join(" ")}
+            style={{
+              left: pc((x + bx * size) / 520), top: pc((y + by * size) / 760), width: pc((bw * size) / 520),
+              transformOrigin: `${pc(-bx / bw)} ${pc(-by / bh)}`, transform: `rotate(${turn}deg)`,
+              "--swing": [1, -0.8, 1.15, -0.65, 0.9][(i + k * 2) % 5], "--ahead": `${((i * 7 + k * 4) % 10) * 0.05}s`,
+            }}
+          ><use href={`#${kind}`} /></svg>
+        );
+      })}
+    </div>
   ))}
 </div>
 
 <script>
   // Leaves further down the page wait, so they settle when you reach them.
+  // Leaves you can't see hold still, so they cost nothing.
   const watcher = new IntersectionObserver((entries) => {
     for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.remove("is-waiting");
-      watcher.unobserve(target);
+      target.classList.toggle("is-away", !isIntersecting);
+      if (isIntersecting) target.classList.remove("is-waiting");
     }
-  }, { threshold: 0.15 });
+  });
   document.querySelectorAll(".leaves").forEach((leaves) => {
-    if (leaves.getBoundingClientRect().top < innerHeight) return;
-    leaves.classList.add("is-waiting");
+    if (leaves.getBoundingClientRect().top > innerHeight) leaves.classList.add("is-waiting");
     watcher.observe(leaves);
   });
 </script>

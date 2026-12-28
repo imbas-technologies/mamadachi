@@ -19,7 +19,7 @@ const pixels = (art) => art.flatMap((row, y) => [...row].flatMap((c, x) => (c ==
 ---
 <div class="demo" id="demo">
   <div class="pair">
-    <div class="egg front"><div class="solid">
+    <div class="egg front">
       <Shell side="front" />
       {BUTTONS.map((b, i) => (
         <button
@@ -31,8 +31,8 @@ const pixels = (art) => art.flatMap((row, y) => [...row].flatMap((c, x) => (c ==
           style={`left:${((280 + (i % 2 ? 140 : -140)) / 560) * 100}%;top:${((410 + (Math.floor(i / 2) - 1.5) * 120) / 750) * 100}%`}
         ><span><Icon name={b.icon} /></span></button>
       ))}
-    </div></div>
-    <div class="egg back"><div class="solid">
+    </div>
+    <div class="egg back">
       <Shell side="back" />
       <div class="epaper">
         <p class="e-top"><span data-s="clock">{s.clock}</span><span data-s="totals">{s.totals}</span></p>
@@ -47,7 +47,7 @@ const pixels = (art) => art.flatMap((row, y) => [...row].flatMap((c, x) => (c ==
           <div><span data-s="state">{s.state}</span><strong data-s="stateFor">{s.stateFor}</strong></div>
         </div>
       </div>
-    </div></div>
+    </div>
   </div>
   <div class="demo-foot">
     <p id="demo-says" role="status">It’s 3:12 am. Go on, press one.</p>

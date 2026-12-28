@@ -74,9 +74,25 @@ const right = [
     <svg class={k ? "side right" : "side left"} viewBox="0 0 520 760">
       {side.map(([kind, x, y, turn, size, depth], i) => (
         <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>
-          <use class={`leaf ${depth}`} href={`#${kind}`} style={`animation-delay:${-(i * 2.3 + k * 1.7)}s`} />
+          <use class={`leaf ${depth}`} href={`#${kind}`} style={`--swing:${[1, -0.8, 1.15, -0.65, 0.9][(i + k * 2) % 5]};--ahead:${((i * 7 + k * 4) % 10) * 0.05}s`} />
         </g>
       ))}
     </svg>
   ))}
 </div>
+
+<script>
+  // Leaves further down the page wait, so they settle when you reach them.
+  const watcher = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove("is-waiting");
+      watcher.unobserve(target);
+    }
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".leaves").forEach((leaves) => {
+    if (leaves.getBoundingClientRect().top < innerHeight) return;
+    leaves.classList.add("is-waiting");
+    watcher.observe(leaves);
+  });
+</script>

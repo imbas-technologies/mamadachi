@@ -61,7 +61,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .side { position: absolute; top: -70px; width: clamp(150px, 34vw, 500px); height: auto; overflow: visible; }
 .side.left { left: 0; }
 .side.right { right: 0; scale: -1 1; }
-.leaf { fill: var(--leaf); stroke: var(--leaf-vein); animation: sway 11s ease-in-out infinite alternate; }
+.leaf { fill: var(--leaf); stroke: var(--leaf-vein); }
+
 .leaf.far { --leaf: #184549; --leaf-vein: #205358; }
 .leaf.mid { --leaf: #1f5a55; --leaf-vein: #2d6f66; }
 .leaf.near { --leaf: #2c7164; --leaf-vein: #438a79; }
@@ -73,7 +74,6 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .join .lead, .join .signup { margin-inline: auto; }
 .join .check { justify-content: center; }
 .join .side { top: auto; bottom: -40px; width: clamp(130px, 27vw, 390px); }
-@keyframes sway { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
 h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
 .lead { font-size: 1.25rem; line-height: 1.5; color: #d3e2e4; margin-top: 20px; max-width: 34em; }
 .stage { color: #a9c2c6; margin-top: 14px; font-size: 1rem; }
@@ -137,6 +137,34 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
 .demo-foot p { color: #fff; font-weight: 600; }
 .quiet { min-height: 44px; padding: 0 16px; border: 2px solid #5c8088; border-radius: 14px; background: none; cursor: pointer; }
 .quiet:hover { background: var(--night-2); }
+
+/* ---------- movement ----------
+   The leaves are already swinging when the page appears, as if something just
+   brushed past. They settle in four seconds, then only stir. --swing sets each
+   leaf's size and direction, --ahead starts it part-way through its swing. */
+.leaf { animation: settle 4s calc(var(--ahead) * -1) both, stir 8s calc(4s - var(--ahead)) infinite; }
+.is-waiting .leaf { animation: none; }
+@keyframes settle {
+  0% { rotate: calc(var(--swing) * 11deg); animation-timing-function: ease-in-out; }
+  16% { rotate: calc(var(--swing) * -7deg); animation-timing-function: ease-in-out; }
+  33% { rotate: calc(var(--swing) * 4.2deg); animation-timing-function: ease-in-out; }
+  50% { rotate: calc(var(--swing) * -2.3deg); animation-timing-function: ease-in-out; }
+  67% { rotate: calc(var(--swing) * 1.1deg); animation-timing-function: ease-in-out; }
+  84% { rotate: calc(var(--swing) * -0.4deg); animation-timing-function: ease-in-out; }
+  100% { rotate: 0deg; }
+}
+@keyframes stir {
+  0%, 100% { rotate: 0deg; animation-timing-function: ease-in-out; }
+  25% { rotate: calc(var(--swing) * 0.7deg); animation-timing-function: ease-in-out; }
+  75% { rotate: calc(var(--swing) * -0.7deg); animation-timing-function: ease-in-out; }
+}
+/* The device hangs from its loop. The two sides drift out of step. */
+.egg { animation: hang 7s ease-in-out infinite alternate; }
+.egg.back { animation-duration: 8.5s; animation-delay: -4s; }
+@keyframes hang {
+  from { transform: translateY(calc(-47% - 3px)) rotate(-1.1deg) translateY(47%); }
+  to { transform: translateY(calc(-47% + 3px)) rotate(1.1deg) translateY(47%); }
+}
 
 /* ---------- daylight ---------- */
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 56px); margin-top: 40px; }
@@ -231,7 +259,7 @@ details p { padding: 0 32px 20px 0; color: var(--ink-2); max-width: 40em; }
   .scene .side { top: -64px; width: 74vw; }
   .join { padding-bottom: 170px; }
   .join .side { width: 52vw; bottom: -110px; }
-  .pair { gap: 6px; }
+  .pair { gap: 12px; }
   .demo-foot { margin-top: 16px; }
   .hero-words { padding-top: 20px; }
   .eight { gap: 16px 12px; font-size: 1rem; }
@@ -248,5 +276,5 @@ details p { padding: 0 32px 20px 0; color: var(--ink-2); max-width: 40em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cap > span, .cta { transition: none; }
-  .leaf { animation: none; }
+  .leaf, .egg, .egg.back { animation: none; }
 }

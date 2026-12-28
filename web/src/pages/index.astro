@@ -2,6 +2,7 @@
 import Page from "../layouts/Page.astro";
 import Leaves from "../components/Leaves.astro";
 import Demo from "../components/Demo.astro";
+import Swap from "../components/Swap.astro";
 import Signup from "../components/Signup.astro";
 import Dashboard from "../components/Dashboard.astro";
 import Icon from "../components/Icon.astro";
@@ -31,7 +32,7 @@ const compare = [
       <Demo />
     </div>
     <div class="wrap hero-words">
-      <h1>Log every feed without picking up your phone.</h1>
+      <h1>Log every <Swap /> <br />without picking up your phone.</h1>
       <p class="lead">Mamadachi is a small clip-on with eight buttons and a screen. Press one for each feed, nap or diaper. The screen tells you how long since the last feed and which side is next.</p>
       <Signup id="hero" />
       <p class="stage">Not for sale yet. We’re building the first version now.</p>

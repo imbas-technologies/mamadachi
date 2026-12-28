@@ -1,0 +1,7 @@
+---
+// The word in the headline that keeps changing: everything you can log, on a
+// wheel like a rolodex. Only the first word is real text, so screen readers and
+// search engines read one plain sentence.
+const [first, ...others] = ["feed", "nap", "poop", "wake", "pee", "bottle", "pump", "dose"];
+---
+<span class="swap"><span style="--i:0">{first}</span>{others.map((word, i) => <span data-word={word} style={`--i:${i + 1}`} aria-hidden="true"></span>)}</span>

@@ -6,6 +6,9 @@ import Signup from "../components/Signup.astro";
 import Dashboard from "../components/Dashboard.astro";
 import Icon from "../components/Icon.astro";
 import { BUTTONS } from "../lib/events.mjs";
+import { questions } from "../data/faq.mjs";
+import { DESCRIPTION, TITLE } from "../data/site.mjs";
+import { homepageJsonLd } from "../lib/structured-data.mjs";
 
 const compare = [
   ["Works half asleep, in the dark", "Not really", "If you find the app", "Press a button"],
@@ -15,18 +18,9 @@ const compare = [
   ["Shows you patterns", "No", "Yes", "Yes, on the dashboard"],
   ["Costs nothing", "Nearly", "Often", "No"],
 ];
-
-const questions = [
-  ["When can I buy one?", "We don’t have a date yet, and we won’t guess. Join the list and we’ll email you when you can order one."],
-  ["What will it cost?", "We haven’t set the price. You’ll see the full cost, including any optional extras, before you order."],
-  ["Does it need my phone?", "Not for logging, and not for checking the last feed. You’ll use a phone or computer to set it up and to see your dashboard."],
-  ["What if there’s no Wi-Fi?", "It’s designed to save every press and send them when it’s back on your Wi-Fi. The screen keeps counting either way."],
-  ["How long does the battery last?", "We haven’t measured it on a finished device, so we won’t quote a number yet. It charges over USB-C."],
-  ["Can I get my data out?", "Yes. The dashboard already exports everything as a spreadsheet, which is handy for a pediatrician visit."],
-  ["Is it a toy or a medical device?", "Neither. It looks like a toy, but it’s for parents, not for babies to play with. It’s a logbook, and it doesn’t give medical advice."],
-];
 ---
-<Page title="Mamadachi: baby tracking without your phone">
+<Page title={TITLE} description={DESCRIPTION}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(homepageJsonLd())} />
   <header class="night">
     <nav class="wrap nav">
       <a class="brand" href="/"><img src="/icon.svg" alt="" width="26" height="30" />Mamadachi</a>

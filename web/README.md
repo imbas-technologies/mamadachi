@@ -33,7 +33,9 @@ Without step 4 the page works, but signing up shows an error rather than losing 
 
 | To change | Edit |
 |---|---|
-| Words, table, questions, progress | `src/pages/index.astro` |
+| Words, table, progress | `src/pages/index.astro` |
+| Title, description, FAQ | `src/data/site.mjs`, `src/data/faq.mjs` |
+| robots.txt, sitemap, llms.txt, favicon | `public/` |
 | Colours and layout | `src/styles/site.css` |
 | Buttons and their order | `src/lib/events.mjs` |
 | What the demo screen says | `src/lib/demo.mjs`, `src/components/Demo.astro` |

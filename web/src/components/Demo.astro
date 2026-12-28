@@ -1,21 +1,11 @@
 ---
 import { BUTTONS } from "../lib/events.mjs";
 import { newNight, screen } from "../lib/demo.mjs";
+import { AWAKE, ASLEEP } from "../lib/faces.mjs";
 import Icon from "./Icon.astro";
 import Shell from "./Shell.astro";
 
 const s = screen(newNight());
-// The pixel face from the enclosure model, and the same face asleep.
-const AWAKE = [
-  "................", ".....######.....", "...##......##...", "..#..........#..",
-  ".#............#.", ".#..##....##..#.", "#...##....##...#", "#......##......#",
-  "#..#........#..#", "#...#......#...#", "#....######....#", ".#............#.",
-  ".#............#.", "..#..........#..", "...##......##...", ".....######.....",
-];
-const ASLEEP = AWAKE.map((row, i) =>
-  i === 5 ? ".#............#." : i === 6 ? "#..###....###..#" : i === 8 || i === 9 ? "#..............#" : i === 10 ? "#......##......#" : row,
-);
-const pixels = (art) => art.flatMap((row, y) => [...row].flatMap((c, x) => (c === "#" ? [`M${x} ${y}h1v1h-1z`] : []))).join("");
 ---
 <div class="demo" id="demo">
   <div class="pair">
@@ -39,7 +29,7 @@ const pixels = (art) => art.flatMap((row, y) => [...row].flatMap((c, x) => (c ==
         <div class="e-fed">
           <div><span>Fed</span><strong data-s="fed">{s.fed}</strong></div>
           <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-            <path class="awake" d={pixels(AWAKE)} /><path class="asleep" d={pixels(ASLEEP)} />
+            <path class="awake" d={AWAKE} /><path class="asleep" d={ASLEEP} />
           </svg>
         </div>
         <div class="e-row">

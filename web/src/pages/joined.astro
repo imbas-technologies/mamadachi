@@ -1,6 +1,11 @@
 ---
 import Page from "../layouts/Page.astro";
+import Moment from "../components/Moment.astro";
+import { AWAKE } from "../lib/faces.mjs";
 ---
 <Page title="You’re on the list | Mamadachi" noindex>
-  <main class="wrap plain"><h1>You’re on the list.</h1><p>We’ll email you when you can order one.</p><p><a href="/">Back to Mamadachi</a></p></main>
+  <Moment face={AWAKE} top="1 parent logged" status="Saved" title="You’re on the list.">
+    <p class="lead">We’ll email you when you can order one. Until then, go get some sleep.</p>
+    <a class="cta home" href="/">Back to Home</a>
+  </Moment>
 </Page>

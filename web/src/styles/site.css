@@ -166,8 +166,8 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
   75% { rotate: calc(var(--swing) * -0.7deg); animation-timing-function: ease-in-out; }
 }
 /* The device turns slowly on its upright axis, the two sides out of step. */
-.solid { animation: turn 9s ease-in-out infinite alternate; }
-.back .solid { animation-delay: -5s; }
+.solid { animation: turn 6s ease-in-out infinite alternate; }
+.back .solid { animation-delay: -3.3s; }
 @keyframes turn { from { transform: rotateX(1.5deg) rotateY(-13deg); } to { transform: rotateX(-1deg) rotateY(13deg); } }
 
 /* ---------- daylight ---------- */

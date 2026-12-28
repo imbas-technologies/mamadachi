@@ -165,11 +165,6 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
   25% { rotate: calc(var(--swing) * 0.7deg); animation-timing-function: ease-in-out; }
   75% { rotate: calc(var(--swing) * -0.7deg); animation-timing-function: ease-in-out; }
 }
-/* The device turns slowly on its upright axis, the two sides out of step. */
-.solid { animation: turn 6s ease-in-out infinite alternate; }
-.back .solid { animation-delay: -3.3s; }
-@keyframes turn { from { transform: rotateX(1.5deg) rotateY(-13deg); } to { transform: rotateX(-1deg) rotateY(13deg); } }
-
 /* ---------- daylight ---------- */
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 56px); margin-top: 40px; }
 .three p { color: var(--ink-2); margin-top: 8px; }
@@ -280,7 +275,5 @@ details p { padding: 0 32px 20px 0; color: var(--ink-2); max-width: 40em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cap > span, .cta { transition: none; }
-  .leaf, .solid, .back .solid { animation: none; }
-  .solid { transform: rotateY(-16deg); }
-  .back .solid { transform: rotateY(16deg); }
+  .leaf { animation: none; }
 }

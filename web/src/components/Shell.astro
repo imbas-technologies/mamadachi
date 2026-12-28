@@ -13,13 +13,13 @@ const edge = (steps, sign) => Array.from({ length: steps }, (_, i) => {
   return { z: sign * (HALF - ROUND + ROUND * Math.sin(a)), inset: ROUND * (1 - Math.cos(a)), light: Math.sin(a) ** 2 };
 });
 const layers = [
-  ...edge(3, -1).reverse(),
-  ...[-4.8, -2.9, -1, 1, 2.9, 4.8].map((z) => ({ z, inset: 0, light: 0 })),
+  ...edge(5, -1).reverse(),
+  ...Array.from({ length: 12 }, (_, i) => -4.8 + (i * 9.6) / 11).map((z) => ({ z, inset: 0, light: 0 })),
   ...edge(7, 1),
 ];
 const loop = "M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z";
 ---
-{[-3.6, -1.8, 0, 1.8, 3.6].map((z, i, all) => (
+{[-3.6, -2.7, -1.8, -0.9, 0, 0.9, 1.8, 2.7, 3.6].map((z, i, all) => (
   <svg class:list={["loop", { top: i === all.length - 1 }]} viewBox="0 0 560 100" aria-hidden="true" style={`--z:${z}`}><path fill-rule="evenodd" d={loop} /></svg>
 ))}
 <div class="body" aria-hidden="true">

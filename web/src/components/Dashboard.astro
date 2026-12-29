@@ -1,17 +1,24 @@
 ---
 // A preview of the dashboard, with made-up data. The buttons above the chart are
 // the device's own, and show one kind of thing at a time. They are plain radio
-// buttons switched by CSS, so this needs no script.
+// buttons switched by CSS. The script at the end lights up whatever you point at.
 // Each row is one day, midnight to midnight; times in sample-week.json are
 // minutes since midnight. A sleep that crosses midnight belongs to two rows.
 import days from "../data/sample-week.json";
 import { AWAKE } from "../lib/faces.mjs";
 import Icon from "./Icon.astro";
+import Leaves from "./Leaves.astro"; // its shapes are already on the page, in the hero
 import Shell from "./Shell.astro";
 
 const pct = (m) => `${((m / 1440) * 100).toFixed(2)}%`;
 const time = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "am" : "pm"}`;
-const long = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+const long = (m) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`);
+const full = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+const allFeeds = days.flatMap((d, i) => d.feed.map((m) => i * 1440 + m));
+const sinceLast = (i, m) => {
+  const at = allFeeds.indexOf(i * 1440 + m);
+  return at ? `, ${long(allFeeds[at] - allFeeds[at - 1])} after the one before` : "";
+};
 const mean = (f) => days.reduce((n, d) => n + f(d), 0) / days.length;
 
 const lengths = days.map((d) => Math.max(...d.sleep.map(([a, b]) => b - a)));
@@ -28,12 +35,13 @@ const views = [
 ---
 <figure class="dash">
   <div class="dash-stage">
+    <Leaves defs={false} />
     <div class="dash-device" aria-hidden="true">
       <div class="egg back">
         <Shell side="back" />
         <div class="epaper">
           <p class="e-top"><span>6:24 pm</span><span>5 wet 2 dirty</span></p>
-          <div class="e-fed"><div><span>Fed</span><strong>2h 09m</strong></div><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d={AWAKE} /></svg></div>
+          <div class="e-fed"><div><span>Fed</span><strong>2h 09m</strong><span>ago</span></div><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d={AWAKE} /></svg></div>
           <div class="e-row"><div class="e-next"><span>Next side</span><strong>Left</strong></div><div><span>Awake</span><strong>48m</strong></div></div>
         </div>
       </div>
@@ -56,8 +64,8 @@ const views = [
 
       {views.map((v) => (
         <div class={`view view-${v.id}`}>
-          <p class="view-says"><strong>{v.big}</strong> {v.says}</p>
-          <div class="chart" role="img" aria-label={`Sample chart, one row a day from Monday to Sunday, midnight to midnight. ${v.big} ${v.says}`}>
+          <p class="view-says" aria-live="polite"><strong>{v.big}</strong> {v.says}</p>
+          <div class="chart" role="group" tabindex="0" aria-label={`Sample chart. Use the arrow keys to step through it. One row a day from Monday to Sunday, midnight to midnight. ${v.big} ${v.says}`}>
             <div class="hours"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span></div>
             {days.map((d, i) => (
               <div class="row">
@@ -65,11 +73,14 @@ const views = [
                 <div class="track">
                   {v.id === "sleep" && d.sleep.map(([a, b]) => {
                     const best = b - a === lengths[i];
-                    return <i class:list={["nap", { best }]} title={`Slept ${time(a)} to ${time(b)} (${long(b - a)})`} style={`left:${pct(a)};width:${pct(b - a)}`}>{best && long(b - a)}</i>;
+                    return <i class:list={["nap", { best }]} data-big={long(b - a)} data-says={`asleep on ${full[d.day]}, ${time(a)} to ${time(b)}.${best ? " The longest that day." : ""}`} style={`left:${pct(a)};width:${pct(b - a)}`}><span>{long(b - a)}</span></i>;
                   })}
-                  {v.id === "feeds" && d.feed.map((m) => <i class="dot fed" title={`Fed at ${time(m)}`} style={`left:${pct(m)}`} />)}
-                  {v.id === "diapers" && d.wet.map((m) => <i class="dot wet" title={`Wet diaper at ${time(m)}`} style={`left:${pct(m)}`} />)}
-                  {v.id === "diapers" && d.dirty.map((m) => <i class="dot dirty" title={`Dirty diaper at ${time(m)}`} style={`left:${pct(m)}`} />)}
+                  {v.id === "feeds" && d.feed.map((m) => (
+                    <i class="dot fed" data-big={time(m)} data-says={`feed on ${full[d.day]}${sinceLast(i, m)}.`} style={`left:${pct(m)}`}><Icon name="bottle" /><span>{time(m)}</span></i>
+                  ))}
+                  {v.id === "diapers" && ["wet", "dirty"].flatMap((kind) => d[kind].map((m) => (
+                    <i class={`dot ${kind}`} data-big={time(m)} data-says={`${kind} diaper on ${full[d.day]}.`} style={`left:${pct(m)}`}><Icon name={kind === "wet" ? "drop" : "poop"} /><span>{time(m)}</span></i>
+                  )))}
                 </div>
               </div>
             ))}
@@ -78,6 +89,7 @@ const views = [
             {v.id === "sleep" && <><span><i class="nap best"></i>Longest sleep</span><span><i class="nap"></i>Other sleep</span></>}
             {v.id === "diapers" && <><span><i class="dot wet"></i>Wet</span><span><i class="dot dirty"></i>Dirty</span></>}
             <span><i class="dark"></i>7 pm to 7 am</span>
+            <span class="hint">Point at or tap anything for details</span>
           </p>
         </div>
       ))}
@@ -85,3 +97,70 @@ const views = [
   </div>
   <figcaption>Design preview with made-up data.</figcaption>
 </figure>
+
+<script>
+  // Point at, tap or arrow to a mark: it lights up, and the sentence above the
+  // chart describes it. The nearest mark in the row counts, so small dots are easy.
+  const REACH = 26;
+  document.querySelectorAll<HTMLElement>(".dash .view").forEach((view) => {
+    const chart = view.querySelector<HTMLElement>(".chart")!;
+    const says = view.querySelector<HTMLElement>(".view-says")!;
+    const summary = says.innerHTML;
+    const marks = [...chart.querySelectorAll<HTMLElement>(".track i")].sort((a, b) =>
+      a.parentElement === b.parentElement
+        ? parseFloat(a.style.left) - parseFloat(b.style.left)
+        : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
+    let on: HTMLElement | null = null;
+
+    function show(mark: HTMLElement | null) {
+      if (mark === on) return;
+      if (on) {
+        on.classList.remove("on");
+        on.style.translate = "";
+      }
+      on = mark;
+      if (!mark) {
+        says.innerHTML = summary;
+        return;
+      }
+      // It may grow to fit its label: keep it centred, and inside the row.
+      const track = mark.parentElement!;
+      const centre = mark.getBoundingClientRect().left + mark.offsetWidth / 2 - track.getBoundingClientRect().left;
+      mark.classList.add("on");
+      const left = Math.min(Math.max(centre - mark.offsetWidth / 2, 0), track.clientWidth - mark.offsetWidth);
+      mark.style.translate = `${left - mark.offsetLeft}px -50%`;
+      const big = document.createElement("strong");
+      big.textContent = mark.dataset.big!;
+      says.replaceChildren(big, ` ${mark.dataset.says}`);
+    }
+
+    function nearest(event: PointerEvent) {
+      const row = (event.target as Element).closest(".row");
+      if (!row) return null;
+      const track = row.querySelector<HTMLElement>(".track")!;
+      const x = event.clientX - track.getBoundingClientRect().left;
+      let best: HTMLElement | null = null;
+      let gap = REACH;
+      for (const mark of track.querySelectorAll<HTMLElement>("i")) {
+        const at = (parseFloat(mark.style.left) / 100) * track.clientWidth;
+        const width = (parseFloat(mark.style.width || "0") / 100) * track.clientWidth;
+        const away = Math.max(at - x, x - at - width, 0);
+        if (away < gap) [best, gap] = [mark, away];
+      }
+      return best;
+    }
+    chart.addEventListener("pointermove", (event) => show(nearest(event)));
+    chart.addEventListener("pointerdown", (event) => show(nearest(event)));
+    chart.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && show(null));
+    chart.addEventListener("blur", () => show(null));
+    chart.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") return show(null);
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = on ? marks.indexOf(on) + step : step > 0 ? 0 : marks.length - 1;
+      show(marks[Math.min(Math.max(next, 0), marks.length - 1)]);
+    });
+  });
+</script>

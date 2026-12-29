@@ -12,11 +12,11 @@ import { DESCRIPTION, TITLE } from "../data/site.mjs";
 import { homepageJsonLd } from "../lib/structured-data.mjs";
 
 const compare = [
-  ["Works in the dark", "No", "Blinds you at night", "At the press a button"],
+  ["Works in the dark", "No", "Yes, with a bright screen", "Yes, with a dim screen"],
   ["Keeps you off your phone", "Yes", "No", "Yes"],
   ["Tells you when the last feed was", "You do the math", "Yes", "On the screen"],
-  ["Anyone can pick it up and use it", "Yes", "With the app and an invite", "Yes"],
-  ["Shows you patterns in your data", "No", "Sometimes", "Yes, on the dashboard"],
+  ["Anyone can use it", "Yes", "If they have your phone", "Yes"],
+  ["reveals patterns in your data", "No", "Sometimes", "Yes, on the dashboard"],
   ["Requires a subscription", "No", "Usually", "No"],
 ];
 ---
@@ -63,8 +63,8 @@ const compare = [
 
     <section class="wrap patterns">
       <div class="patterns-words">
-        <h2>Track Babys growth over time.</h2>
-        <p>Button presses show on your private dashboard. Look back over days of sleep and feeds, fix any that you forgot, or export it all as a spreadsheet for your pediatrician.</p>
+        <h2>Track Baby's behavior over time.</h2>
+        <p>Button presses show up on your private dashboard. Look back over days of sleep and feeds, fix any that you forgot, or export it all as a spreadsheet for your pediatrician.</p>
       </div>
       <Dashboard />
     </section>
@@ -108,7 +108,7 @@ const compare = [
       <Leaves defs={false} />
       <div class="wrap">
         <h2>Want one when it’s ready?</h2>
-        <p class="lead">Leave your email. If you’d like to try an early one and tell us what’s wrong with it, tick the box.</p>
+        <p class="lead">Leave your email. If you’d like to help us test the Mamadachi among real moms, tick the box as well.</p>
         <Signup id="end" />
       </div>
     </section>

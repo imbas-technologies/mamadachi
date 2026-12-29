@@ -182,34 +182,53 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
 .eight .cap { width: 58px; height: 58px; flex: none; }
 
 .patterns-words { max-width: 720px; }
-.dash { margin-top: 44px; display: grid; grid-template-columns: 1fr 3fr; gap: 14px; }
-.dash > div, .dash-avg { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
-.dash span, .dash dt { font-size: 1rem; color: var(--ink-2); }
-.dash strong, .dash dd { display: block; font-weight: 700; line-height: 1.1; }
-.dash .dash-now { grid-column: 1; background: var(--shell); border-color: var(--shell); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
-.dash-now span { color: #4c2932; }
-.dash-now strong { font-size: 3rem; letter-spacing: -0.02em; }
-.dash-now .dash-side strong { font-size: 2rem; }
-.dash .dash-chart { grid-column: 2; grid-row: 1 / span 2; }
-.dash-avg { display: grid; gap: 16px; }
-.dash-avg dd { font-size: 1.7rem; }
-.dash figcaption { grid-column: 1 / -1; font-size: 1rem; color: var(--ink-2); }
-.dash-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; align-items: baseline; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.95rem; color: var(--ink-2); }
-.legend li { display: flex; align-items: center; gap: 7px; }
-.hours { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 0 6px 48px; }
-.hours span { font-size: 0.85rem; }
-.day { display: flex; align-items: center; height: 34px; }
-.day b { width: 48px; font-weight: 500; font-size: 0.95rem; color: var(--ink-2); }
-.track { position: relative; flex: 1; height: 100%; background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; }
-.track i { position: absolute; top: 50%; translate: -50% -50%; }
-.track i.k-sleep { translate: 0 -50%; }
-.k-sleep, .k-feed, .k-wet, .k-dirty { display: inline-block; flex: none; }
-.k-sleep { height: 12px; border-radius: 4px; background: var(--sleep); }
-.legend .k-sleep { width: 20px; }
-.k-feed { width: 12px; height: 12px; border-radius: 50%; background: var(--feeding); box-shadow: 0 0 0 2px #fff; }
-.k-wet, .k-dirty { width: 10px; height: 10px; rotate: 45deg; border: 2px solid var(--diaper); background: #fff; box-shadow: 0 0 0 1.5px #fff; }
-.k-dirty { background: var(--diaper); }
+/* The dashboard preview: the device and the app side by side, same numbers. */
+.dash { margin-top: 44px; }
+.dash figcaption { margin-top: 12px; font-size: 1rem; color: var(--ink-2); }
+.dash-stage { position: relative; display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(24px, 4vw, 52px); border-radius: 32px; background: radial-gradient(circle at 15% 50%, rgb(255 232 205 / 0.22) 0 210px, rgb(255 226 206 / 0.08) 216px, transparent 380px), var(--night); }
+.dash-app { background: #fff; border-radius: 22px; overflow: hidden; }
+.dash-bar { display: flex; align-items: center; gap: 10px; padding: 14px 24px; background: var(--shell); color: var(--ink); line-height: 1.2; }
+.dash-bar img { box-sizing: content-box; padding: 4px 6px; border-radius: 50%; background: #fff; }
+.dash-bar b { font-size: 1.2rem; }
+.dash-bar span { margin-left: auto; font-size: 1rem; color: #4c2932; }
+.dash-now { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--blush); }
+.dash-now div { padding: 14px 24px 16px; }
+.dash-now dt { font-size: 1rem; color: var(--ink-2); line-height: 1.3; }
+.dash-now dd { font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+
+.dash-keys { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding: 20px 24px 0; border: 0; }
+.dash-keys legend { position: absolute; clip-path: inset(50%); }
+.dash-keys label { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.dash-keys input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.dash-keys .cap { width: 44px; height: 44px; opacity: 0.45; }
+.dash-keys label:hover .cap { opacity: 0.75; }
+.dash-keys :checked + .cap { opacity: 1; }
+.dash-keys :checked + .cap > span { transform: translateY(0.18em); box-shadow: 0 0.08em 0 color-mix(in oklab, var(--c), #000 32%); }
+.dash-keys label:has(:checked) { color: var(--ink); }
+.dash-keys label:has(:focus-visible) { outline: 3px solid var(--sleep); outline-offset: 2px; border-radius: 12px; }
+
+.view { display: none; padding: 14px 24px 22px; }
+.dash:has(#dash-sleep:checked) .view-sleep, .dash:has(#dash-feeds:checked) .view-feeds, .dash:has(#dash-diapers:checked) .view-diapers { display: block; }
+.view-says { color: var(--ink-2); line-height: 1.35; min-height: 2.7em; }
+.view-says strong { color: var(--ink); font-size: 1.5rem; }
+.chart { --label: 46px; margin-top: 14px; }
+.hours { display: grid; grid-template-columns: repeat(4, 1fr); margin-left: var(--label); padding-bottom: 6px; font-size: 0.9rem; line-height: 1.2; color: var(--ink-2); }
+.row { display: flex; align-items: center; }
+.row b { width: var(--label); font-weight: 500; font-size: 1rem; color: var(--ink-2); }
+/* The night is shaded from 7 pm to 7 am. */
+.track { position: relative; flex: 1; height: 36px; background: linear-gradient(90deg, #e6eef0 29.17%, transparent 29.17% 79.17%, #e6eef0 79.17%); }
+.track i { position: absolute; top: 50%; translate: 0 -50%; }
+.track .dot { translate: -50% -50%; }
+.nap { height: 22px; border-radius: 6px; background: #a9c9ef; font-style: normal; }
+.nap.best { background: var(--sleep); color: #fff; font-size: 0.9rem; font-weight: 600; line-height: 22px; text-align: center; white-space: nowrap; }
+.dot { width: 14px; height: 14px; border-radius: 50%; }
+.fed { background: var(--feeding); }
+.wet { border: 3px solid var(--diaper); }
+.dirty { background: var(--diaper); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 14px 0 0 46px; font-size: 1rem; color: var(--ink-2); }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key .nap { width: 24px; height: 14px; border-radius: 4px; }
+.key .dark { width: 24px; height: 16px; background: #dbe6e9; }
 
 .versus { padding-top: 0; }
 .table-scroll { overflow-x: auto; margin-top: 32px; }
@@ -265,11 +284,10 @@ details p { padding: 0 32px 20px 0; color: var(--ink-2); max-width: 40em; }
 .draft { display: inline-block; background: var(--sun); padding: 4px 12px; border-radius: 8px; font-weight: 600; margin-bottom: 20px; }
 
 @media (max-width: 960px) {
+  .dash-stage { grid-template-columns: minmax(0, 1fr); justify-items: center; background: radial-gradient(circle at 50% 130px, rgb(255 232 205 / 0.22) 0 150px, rgb(255 226 206 / 0.08) 155px, transparent 280px), var(--night); }
+  .dash-device { width: 210px; }
+  .dash-app { width: 100%; }
   .split, .faq { grid-template-columns: minmax(0, 1fr); }
-  .dash { grid-template-columns: 1fr; }
-  .dash .dash-now, .dash .dash-chart { grid-column: 1; grid-row: auto; }
-  .dash .dash-now { flex-direction: row; align-items: end; }
-  .dash-avg { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 620px) {
   .three { grid-template-columns: 1fr; }
@@ -282,12 +300,14 @@ details p { padding: 0 32px 20px 0; color: var(--ink-2); max-width: 40em; }
   .hero-words { padding-top: 20px; }
   .eight { gap: 16px 12px; font-size: 1rem; }
   .eight .cap { width: 46px; height: 46px; }
-  .dash > div, .dash-avg { padding: 16px; border-radius: 18px; }
-  .dash-now strong { font-size: 2.4rem; }
-  .dash-avg { gap: 10px; } .dash-avg dd { font-size: 1.3rem; } .dash dt { font-size: 0.9rem; }
-  .day b { width: 38px; } .hours { margin-left: 38px; }
-  .k-feed { width: 9px; height: 9px; }
-  .dash-chart .k-wet, .dash-chart .k-dirty, .legend li:nth-child(n + 3) { display: none; } /* too dense at this size */
+  .dash-stage { margin-inline: -8px; padding: 20px 12px 12px; border-radius: 26px; }
+  .dash-device { width: 170px; }
+  .dash-bar, .dash-now div, .dash-keys, .view { padding-inline: 14px; }
+  .dash-now dd { font-size: 1.3rem; }
+  .dash-keys { justify-content: space-between; gap: 4px; }
+  .chart { --label: 38px; } .key { margin-left: 0; }
+  .track .nap.best { font-size: 0; } /* too narrow for a label; the sentence above says it */
+  .dot { width: 11px; height: 11px; }
   th, td { padding: 12px 12px; font-size: 1rem; }
   table { min-width: 600px; }
 }

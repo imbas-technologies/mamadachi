@@ -1,41 +1,87 @@
 ---
+// A preview of the dashboard, with made-up data. The buttons above the chart are
+// the device's own, and show one kind of thing at a time. They are plain radio
+// buttons switched by CSS, so this needs no script.
+// Each row is one day, midnight to midnight; times in sample-week.json are
+// minutes since midnight. A sleep that crosses midnight belongs to two rows.
 import days from "../data/sample-week.json";
+import { AWAKE } from "../lib/faces.mjs";
+import Icon from "./Icon.astro";
+import Shell from "./Shell.astro";
+
 const pct = (m) => `${((m / 1440) * 100).toFixed(2)}%`;
 const time = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "am" : "pm"}`;
+const long = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
 const mean = (f) => days.reduce((n, d) => n + f(d), 0) / days.length;
-const feeds = mean((d) => d.feed.length).toFixed(1);
-const sleep = Math.round(mean((d) => d.sleep.reduce((n, [a, b]) => n + b - a, 0)));
-const diapers = mean((d) => d.wet.length + d.dirty.length).toFixed(1);
+
+const lengths = days.map((d) => Math.max(...d.sleep.map(([a, b]) => b - a)));
+const early = (d) => d.feed.filter((m) => m < 420).length; // midnight to 7 am
+const feeds = (n) => `${n} night ${n === 1 ? "feed" : "feeds"}`;
+const views = [
+  { id: "sleep", name: "Sleep", icon: "moon", cat: "sleep",
+    big: long(lengths.at(-1)), says: `longest sleep on Sunday. On Monday it was ${long(lengths[0])}.` },
+  { id: "feeds", name: "Feeds", icon: "bottle", cat: "feeding",
+    big: feeds(early(days.at(-1))), says: `after midnight on Sunday, down from ${early(days[0])} on Monday. About ${Math.round(mean((d) => d.feed.length))} a day in all.` },
+  { id: "diapers", name: "Diapers", icon: "drop", cat: "diaper",
+    big: `${mean((d) => d.wet.length + d.dirty.length).toFixed(0)} a day`, says: `on average: ${mean((d) => d.wet.length).toFixed(0)} wet and ${mean((d) => d.dirty.length).toFixed(0)} dirty.` },
+];
 ---
 <figure class="dash">
-  <div class="dash-now">
-    <div><span>Since last feed</span><strong>2h 09m</strong></div>
-    <div class="dash-side"><span>Next side</span><strong>Left</strong></div>
-  </div>
-  <div class="dash-chart">
-    <div class="dash-head">
-      <h3>Ten days at a glance</h3>
-      <ul class="legend"><li><i class="k-sleep"></i>Sleep</li><li><i class="k-feed"></i>Feed</li><li><i class="k-wet"></i>Wet</li><li><i class="k-dirty"></i>Dirty</li></ul>
+  <div class="dash-stage">
+    <div class="dash-device" aria-hidden="true">
+      <div class="egg back">
+        <Shell side="back" />
+        <div class="epaper">
+          <p class="e-top"><span>6:24 pm</span><span>5 wet 2 dirty</span></p>
+          <div class="e-fed"><div><span>Fed</span><strong>2h 09m</strong></div><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d={AWAKE} /></svg></div>
+          <div class="e-row"><div class="e-next"><span>Next side</span><strong>Left</strong></div><div><span>Awake</span><strong>48m</strong></div></div>
+        </div>
+      </div>
     </div>
-    <div class="hours" aria-hidden="true"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span></div>
-    <div class="rows" role="img" aria-label={`Sample chart of ten days, one row a day. On average ${feeds} feeds, ${diapers} diapers and ${Math.round(sleep / 60)} hours of sleep a day.`}>
-      {days.map((d) => (
-        <div class="day">
-          <b>{d.label}</b>
-          <div class="track">
-            {d.sleep.map(([a, b]) => <i class="k-sleep" title={`Sleep, ${time(a)} to ${time(b % 1440)}`} style={`left:${pct(a)};width:${pct(b - a)}`} />)}
-            {d.wet.map((m) => <i class="k-wet" title={`Wet diaper, ${time(m)}`} style={`left:${pct(m)}`} />)}
-            {d.dirty.map((m) => <i class="k-dirty" title={`Dirty diaper, ${time(m)}`} style={`left:${pct(m)}`} />)}
-            {d.feed.map((m) => <i class="k-feed" title={`Feed, ${time(m)}`} style={`left:${pct(m)}`} />)}
+
+    <div class="dash-app">
+      <div class="dash-bar"><img src="/icon.svg" alt="" width="22" height="26" /><b>Mia’s week</b><span>8 weeks old</span></div>
+      <dl class="dash-now">
+        <div><dt>Fed</dt><dd>2h 09m</dd></div>
+        <div><dt>Next side</dt><dd>Left</dd></div>
+        <div><dt>Awake</dt><dd>48m</dd></div>
+      </dl>
+
+      <fieldset class="dash-keys">
+        <legend>Show</legend>
+        {views.map((v, i) => (
+          <label><input type="radio" name="dash-view" id={`dash-${v.id}`} checked={i === 0} /><span class={`cap ${v.cat}`}><span><Icon name={v.icon} /></span></span>{v.name}</label>
+        ))}
+      </fieldset>
+
+      {views.map((v) => (
+        <div class={`view view-${v.id}`}>
+          <p class="view-says"><strong>{v.big}</strong> {v.says}</p>
+          <div class="chart" role="img" aria-label={`Sample chart, one row a day from Monday to Sunday, midnight to midnight. ${v.big} ${v.says}`}>
+            <div class="hours"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span></div>
+            {days.map((d, i) => (
+              <div class="row">
+                <b>{d.day}</b>
+                <div class="track">
+                  {v.id === "sleep" && d.sleep.map(([a, b]) => {
+                    const best = b - a === lengths[i];
+                    return <i class:list={["nap", { best }]} title={`Slept ${time(a)} to ${time(b)} (${long(b - a)})`} style={`left:${pct(a)};width:${pct(b - a)}`}>{best && long(b - a)}</i>;
+                  })}
+                  {v.id === "feeds" && d.feed.map((m) => <i class="dot fed" title={`Fed at ${time(m)}`} style={`left:${pct(m)}`} />)}
+                  {v.id === "diapers" && d.wet.map((m) => <i class="dot wet" title={`Wet diaper at ${time(m)}`} style={`left:${pct(m)}`} />)}
+                  {v.id === "diapers" && d.dirty.map((m) => <i class="dot dirty" title={`Dirty diaper at ${time(m)}`} style={`left:${pct(m)}`} />)}
+                </div>
+              </div>
+            ))}
           </div>
+          <p class="key">
+            {v.id === "sleep" && <><span><i class="nap best"></i>Longest sleep</span><span><i class="nap"></i>Other sleep</span></>}
+            {v.id === "diapers" && <><span><i class="dot wet"></i>Wet</span><span><i class="dot dirty"></i>Dirty</span></>}
+            <span><i class="dark"></i>7 pm to 7 am</span>
+          </p>
         </div>
       ))}
     </div>
   </div>
-  <dl class="dash-avg">
-    <div><dt>Feeds a day</dt><dd>{feeds}</dd></div>
-    <div><dt>Sleep a day</dt><dd>{Math.floor(sleep / 60)}h {sleep % 60}m</dd></div>
-    <div><dt>Diapers a day</dt><dd>{diapers}</dd></div>
-  </dl>
   <figcaption>Design preview with made-up data.</figcaption>
 </figure>

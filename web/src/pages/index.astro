@@ -4,6 +4,7 @@ import Leaves from "../components/Leaves.astro";
 import Demo from "../components/Demo.astro";
 import Swap from "../components/Swap.astro";
 import Signup from "../components/Signup.astro";
+import Bag from "../components/Bag.astro";
 import Dashboard from "../components/Dashboard.astro";
 import Icon from "../components/Icon.astro";
 import { BUTTONS } from "../lib/events.mjs";
@@ -40,7 +41,10 @@ const compare = [
 
   <main>
     <section class="intro">
-      <p class="wrap">The Mamadachi is a small clip&#8209;on helper made for logging your baby through the day.</p>
+      <div class="wrap">
+        <p>The Mamadachi is a small clip&#8209;on helper made for logging your baby through the day.</p>
+        <Bag />
+      </div>
     </section>
 
     <section class="wrap how">

@@ -33,7 +33,7 @@ Without step 4 the page works, but signing up shows an error rather than losing 
 
 | To change | Edit |
 |---|---|
-| Words, table, progress | `src/pages/index.astro` |
+| Words, table, development banner | `src/pages/index.astro` |
 | Title, description, FAQ | `src/data/site.mjs`, `src/data/faq.mjs` |
 | robots.txt, sitemap, llms.txt, favicon | `public/` |
 | Colours and layout | `src/styles/site.css` |
@@ -47,7 +47,7 @@ Without step 4 the page works, but signing up shows an error rather than losing 
 ## Before launch
 
 - [ ] Replace the drawing with photos or a video of a real one.
-- [ ] Update "Where we are" whenever it changes. It's only worth having if it's true.
+- [ ] Remove the "still in development" banner, and update the first two answers in Questions.
 - [ ] Decide price, subscription and battery life, and answer them in Questions.
 - [ ] Review the draft privacy page, then remove its draft label and `noindex`.
 - [ ] Rate-limit the signup function (Vercel Firewall) and decide whether to confirm addresses by email.

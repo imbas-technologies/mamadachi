@@ -16,7 +16,7 @@ const compare = [
   ["Keeps you off your phone", "Yes", "No", "Yes"],
   ["Tells you when the last feed was", "You do the math", "Yes", "On the screen"],
   ["Anyone can use it", "Yes", "If they have your phone", "Yes"],
-  ["reveals patterns in your data", "No", "Sometimes", "Yes, on the dashboard"],
+  ["Reveals patterns in your data", "No", "Sometimes", "Yes, on the dashboard"],
   ["Requires a subscription", "No", "Usually", "No"],
 ];
 ---
@@ -35,8 +35,8 @@ const compare = [
       <h1>Log every <Swap /> <br />without picking up your phone.</h1>
       <p class="lead">The Mamadachi is a small clip-on helper made for logging your baby through the day. Press a button to log each feed, nap or diaper. The screen lets you see how your baby is doing at any moment.</p>
       <Signup id="hero" />
-      <p class="stage">Not for sale yet. We’re building the first version now.</p>
     </div>
+    <p class="banner">Still in development, not for sale yet.</p>
   </header>
 
   <main>
@@ -78,22 +78,6 @@ const compare = [
             {compare.map(([what, a, b, c]) => <tr><th scope="row">{what}</th><td class="us">{c}</td><td>{a}</td><td>{b}</td></tr>)}
           </tbody>
         </table>
-      </div>
-    </section>
-
-    <section class="stage-section">
-      <div class="wrap split">
-        <div>
-          <h2>Where we are</h2>
-          <p>Mamadachi is a small project from Imbas Technologies, an engineering company. We’d rather show you the real state of it than a countdown.</p>
-        </div>
-        <ol class="steps">
-          <li class="done"><b>Working</b><span>The dashboard, tested with made-up baby data. The screen, running on our bench.</span></li>
-          <li class="done"><b>Ordered</b><span>Version 3 of the circuit board, with all eight buttons, and the parts to go on it.</span></li>
-          <li class="now"><b>Now</b><span>Building the first version, writing the software inside and redesigning the case.</span></li>
-          <li><b>Next</b><span>Weeks of real use at home, then a small group of test families.</span></li>
-          <li><b>Before we sell it</b><span>Radio and battery safety testing. Then we’ll set a price and a date.</span></li>
-        </ol>
       </div>
     </section>
 

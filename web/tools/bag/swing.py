@@ -2,9 +2,9 @@
 # device hangs from a clip on the bag. Prints CSS keyframes. Lengths are in
 # thousandths of the picture's width; angles are as CSS measures them.
 import math
-T=4.4; STOP=1.15; START=1900; DT=.0005; STEPS=72
-WB,ZB,LB=2*math.pi/1.45,.17,830          # bag: seconds per swing, damping, length
-WD,ZD,LD=2*math.pi/.70,.085,224          # device
+T=2.8; STOP=1.15; START=1900; DT=.0005; STEPS=56
+WB,ZB,LB=2*math.pi/1.45,.42,830          # bag: seconds per swing, damping, length
+WD,ZD,LD=2*math.pi/.70,.24,224          # device
 RX,RY=302.9,723.7                        # clip, measured from the top of the straps
 def x(t): u=min(t/STOP,1); return START*(1-u)**3
 def rot(a): return RX*math.cos(a)-RY*math.sin(a), RX*math.sin(a)+RY*math.cos(a)

@@ -44,7 +44,8 @@ section { padding-block: clamp(44px, 5.5vw, 76px); }
 .night { background: var(--night); color: #fff; }
 .banner { position: relative; padding: 13px 20px; background: #ffe7a8; color: var(--ink); text-align: center; font-weight: 600; line-height: 1.35; }
 .nav { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding-block: 18px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.3rem; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 0.4em; font-weight: 800; font-size: clamp(1.35rem, 1.05rem + 1.35vw, 2.1rem); line-height: 1; letter-spacing: -0.015em; text-decoration: none; }
+.brand img { width: auto; height: 1.25em; }
 .nav-join { padding: 10px 0; }
 .night { overflow-x: clip; }
 .join { overflow: hidden; }
@@ -180,8 +181,8 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
 .bag-swing img { display: block; width: 100%; height: auto; }
 .bag-swing .bag-device { position: absolute; left: 68.772%; top: 56.877%; width: 16.754%; transform-origin: 59.73% 1.21%; }
 .bag.is-waiting { visibility: hidden; }
-.is-in .bag-swing { animation: bag-in 4.4s linear both; }
-.is-in .bag-device { animation: bag-dangle 4.4s linear both; }
+.is-in .bag-swing { animation: bag-in 2.8s linear both; }
+.is-in .bag-device { animation: bag-dangle 2.8s linear both; }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 56px); margin-top: 40px; }
 .three p { color: var(--ink-2); margin-top: 8px; }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; }

@@ -204,7 +204,7 @@ h1 { font-size: clamp(2.2rem, 1.5rem + 2vw, 3.1rem); }
 .dash-device, .dash-app { position: relative; }
 .dash-app { background: #fff; border-radius: 22px; overflow: hidden; }
 .dash-bar { display: flex; align-items: center; gap: 10px; padding: 14px 24px; background: var(--shell); color: var(--ink); line-height: 1.2; }
-.dash-bar img { box-sizing: content-box; padding: 4px 6px; border-radius: 50%; background: #fff; }
+.dash-bar img { box-sizing: content-box; width: 30px; height: 30px; padding: 3px; border-radius: 50%; background: #fff; }
 .dash-bar b { font-size: 1.2rem; }
 .dash-bar span { margin-left: auto; font-size: 1rem; color: #4c2932; }
 .dash-now { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--blush); }

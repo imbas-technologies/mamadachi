@@ -1,32 +1,27 @@
 ---
-// A diaper bag with a Mamadachi clipped to its strap, to show how big it is.
-// The device is drawn a little larger than life so its buttons still read.
-const caps = ["feeding", "feeding", "feeding", "diaper", "diaper", "sleep", "pump", "health"];
+// A diaper bag with a Mamadachi clipped to it, rendered from the 3D model in
+// tools/bag. Two pictures, so the device can dangle as the bag swings in.
+// The device is about a fifth larger than life, so its buttons still read.
+import bag from "../assets/bag.webp";
+import device from "../assets/dangle.webp";
 ---
-<svg class="bag" viewBox="0 0 460 320" role="img" aria-label="A Mamadachi clipped to the strap of a diaper bag">
-  <path d="M172 150C172 26 316 26 316 150" fill="none" stroke="#a87b54" stroke-width="13" />
-  <g transform="translate(-50 22) rotate(9 318 120)">
-    <path d="M307 62c0-16 5-24 11-24s11 8 11 24Z" fill="#f3d9b8" />
-    <rect x="296" y="60" width="44" height="17" rx="6" fill="var(--feeding)" />
-    <path d="M298 77h40l5 20v80h-50V97Z" fill="#fffaf2" />
-    <path d="M300 112h13M300 126h9M300 140h13" stroke="#cdb79d" stroke-width="3" stroke-linecap="round" />
-  </g>
-  <path d="M176 152c-4-34 12-52 30-46 10-18 34-16 42 2 16-4 28 14 24 44Z" fill="#fdf6ec" />
-  <path d="M196 150c-2-18 4-28 12-34M232 150c0-20 4-30 12-38" fill="none" stroke="#e3d3bd" stroke-width="3" stroke-linecap="round" />
-  <path d="M78 142h304c12 0 19 7 20 18l15 170H43l15-170c1-11 8-18 20-18Z" fill="#2c7164" />
-  <path d="M78 142h304c12 0 19 7 20 18l1 10H57l1-10c1-11 8-18 20-18Z" fill="#1f5a55" />
-  <rect x="212" y="206" width="146" height="130" rx="18" fill="#358070" />
-  <path d="M222 232h126" stroke="#1f5a55" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" />
-  <path d="M137 196V146C137 4 351 4 351 146v50" fill="none" stroke="#c8986b" stroke-width="15" stroke-linecap="round" />
-  <circle cx="137" cy="188" r="3.5" fill="#fdf6ec" /><circle cx="351" cy="188" r="3.5" fill="#fdf6ec" />
-  <g class="bag-device">
-    <rect x="127" y="146" width="20" height="46" rx="10" fill="none" stroke="#dfe5e6" stroke-width="5" />
-    <g transform="translate(91 182) scale(0.165)">
-      <path fill="#f3e6d6" fill-rule="evenodd" d="M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z" />
-      <ellipse cx="280" cy="410" rx="280" ry="340" fill="#d98fa1" />
-      <ellipse cx="280" cy="406" rx="262" ry="322" fill="#ffd9e1" />
-      <ellipse cx="280" cy="410" rx="235" ry="295" fill="var(--shell)" />
-      {caps.map((cat, i) => <circle cx={i % 2 ? 400 : 160} cy={410 + (Math.floor(i / 2) - 1.5) * 118} r="48" fill={`var(--${cat})`} />)}
-    </g>
-  </g>
-</svg>
+<div class="bag" role="img" aria-label="A Mamadachi clipped to the side of a quilted diaper bag">
+  <div class="bag-swing">
+    <img src={bag.src} width="1140" height="1345" alt="" decoding="async" />
+    <img class="bag-device" src={device.src} width="191" height="394" alt="" decoding="async" />
+  </div>
+</div>
+
+<script>
+  // The bag swings in once, when you first reach it. Without this script it's just there.
+  const bag = document.querySelector<HTMLElement>(".bag")!;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    bag.classList.add("is-waiting");
+    const ready = Promise.all([...bag.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+    new IntersectionObserver((entries, watcher) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      watcher.disconnect();
+      ready.then(() => bag.classList.replace("is-waiting", "is-in"));
+    }, { threshold: 0.35 }).observe(bag);
+  }
+</script>

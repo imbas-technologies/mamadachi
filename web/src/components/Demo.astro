@@ -2,24 +2,35 @@
 import { BUTTONS } from "../lib/events.mjs";
 import { newNight, screen } from "../lib/demo.mjs";
 import { AWAKE, ASLEEP } from "../lib/faces.mjs";
+import keyPicture from "../assets/case-keys.webp";
 import Icon from "./Icon.astro";
 import Shell from "./Shell.astro";
 
 const s = screen(newNight());
+
+// Where each key sits on the case, in millimetres from the middle of the board,
+// as in the CAD: x to the right, y up. The case is 60 x 77.2 mm, its top at 42.
+const W = 60, H = 77.2, TOP = 42, KEY = 13.2;
+const ICON_X = [10.8, 13.2, 13.8, 11];
+const keys = BUTTONS.map((b, i) => {
+  const row = Math.floor(i / 2), right = i % 2;
+  const w = 28 / W, h = KEY / H;
+  const x = (right ? 30 : 2) / W, y = (TOP - 2 * KEY + row * KEY) / H;
+  const pct = (v) => `${Math.round(v * 1e4) / 100}%`;
+  return { ...b, style: {
+    left: pct(x), top: pct(y), width: pct(w), height: pct(h),
+    // each button shows its own piece of the one picture of all the keys
+    backgroundImage: `url(${keyPicture.src})`, backgroundSize: `${pct(1 / w)} ${pct(1 / h)}`, backgroundPosition: `${pct(x / (1 - w))} ${pct(y / (1 - h))}`,
+    "--icon": pct((right ? ICON_X[row] : 28 - ICON_X[row]) / 28),
+  } };
+});
 ---
 <div class="demo" id="demo">
   <div class="pair">
     <div class="egg front">
       <Shell side="front" />
-      {BUTTONS.map((b, i) => (
-        <button
-          type="button"
-          class={`cap ${b.cat}`}
-          data-press={b.slug}
-          aria-label={`Log: ${b.label}`}
-          title={b.label}
-          style={`left:${((280 + (i % 2 ? 140 : -140)) / 560) * 100}%;top:${((410 + (Math.floor(i / 2) - 1.5) * 120) / 750) * 100}%`}
-        ><span><Icon name={b.icon} /></span></button>
+      {keys.map((b) => (
+        <button type="button" class="push" data-press={b.slug} aria-label={`Log: ${b.label}`} title={b.label} style={b.style}><Icon name={b.icon} /></button>
       ))}
     </div>
     <div class="egg back">

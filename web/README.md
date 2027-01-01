@@ -39,7 +39,8 @@ Without step 4 the page works, but signing up shows an error rather than losing 
 | Colours and layout | `src/styles/site.css` |
 | Buttons and their order | `src/lib/events.mjs` |
 | What the demo screen says | `src/lib/demo.mjs`, `src/components/Demo.astro` |
-| The drawing of the case | `src/components/Shell.astro` |
+| The device | `src/components/Shell.astro` and `Demo.astro`. Rendered by `tools/bag/device.py` (`shell`, `keys` or `back`, then a file name, 750 and 96) from the enclosure's CAD parts, which go in `tools/bag/egg/` as STL files; they come from `mechanical/enclosure-v0.3-egg` in the old Mamadachi folder |
+| The bag | `src/components/Bag.astro`. The pictures come from a 3D model in `tools/bag`: `tex.py`, then `bag.py bag\|dangle\|shadow out.png 1.15 128` (needs `pip install bpy`), `pack.py` cuts them to size, and `swing.py` makes the movement |
 | The leaves | `src/components/Leaves.astro`; their colours, the moon and the sway are in `site.css` |
 | Dashboard preview | `src/components/Dashboard.astro`; made-up data in `src/data/sample-week.json` |
 | Share picture | `public/share.png`, a 1200 x 630 screenshot of the device, leaves and headline |

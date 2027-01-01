@@ -1,17 +1,8 @@
 ---
-// The case, drawn to the real proportions (56 x 68 mm, from the first enclosure
-// model). Units are tenths of a millimetre. One flat drawing on purpose: a
-// stack of 3D layers looked the same standing still and made the page crawl.
+// The case, rendered from the enclosure's own CAD (tools/bag/device.py).
+// The front comes without its keys; Demo.astro adds those as real buttons.
+import front from "../assets/case-front.webp";
+import back from "../assets/case-back.webp";
 const { side } = Astro.props;
-const ROUND = 45; // the rounded edge, drawn as rings that get lighter inwards
-const rings = Array.from({ length: 7 }, (_, i) => {
-  const a = ((i + 1) / 7) * (Math.PI / 2);
-  return { inset: Math.round(ROUND * (1 - Math.cos(a)) * 10) / 10, light: Math.round(Math.sin(a) ** 2 * 100) };
-});
 ---
-<svg class="shell" viewBox="0 0 560 750" aria-hidden="true">
-  <path class="loop" fill-rule="evenodd" d="M236 96V38a32 32 0 0 1 32-32h24a32 32 0 0 1 32 32v58Zm26-52a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10Z" />
-  {rings.map(({ inset, light }) => <ellipse class="ring" cx="280" cy="410" rx={280 - inset} ry={340 - inset} style={`--light:${light}%`} />)}
-  <ellipse class="face" cx="280" cy="410" rx="235" ry="295" />
-  {side === "back" && <rect class="window" x="116" y="240" width="328" height="328" rx="30" />}
-</svg>
+<img class="shell" src={(side === "front" ? front : back).src} width="750" height="965" alt="" />
